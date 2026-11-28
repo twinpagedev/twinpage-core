@@ -1,0 +1,43 @@
+name = "twinpage"
+main = "src/index.ts"
+compatibility_date = "2026-08-15"
+compatibility_flags = ["nodejs_compat"]
+# No *.workers.dev URL: Twinpage only makes sense in front of your own domain.
+workers_dev = false
+
+# Self-host, single tenant. Add a route in front of your site, e.g.:
+# routes = [{ pattern = "example.com/*", zone_name = "example.com" }]
+# or, for proxy mode (Framer/Webflow), a custom domain:
+# routes = [{ pattern = "example.com", custom_domain = true }]
+
+[vars]
+ORIGIN_MODE = "route"          # route | proxy
+ORIGIN_URL = ""                # required when ORIGIN_MODE=proxy, e.g. https://mysite.framer.website
+SERVE_TO = "on-demand,search,training"
+CONTENT_SIGNAL_TRAIN = "no"    # yes | no  -> content-signal: ai-train=<value>
+LOG_HUMANS = "false"
+LLMS_FULL_MAX = "50"
+CACHE_TTL = "3600"
+PUBLIC_STATS = "false"         # "true" = aggregate totals at /_twinpage/api/public
+# AI visibility tracking (optional): set VIS_DOMAIN and engine secrets, either
+#   one DataForSEO account (ChatGPT, Claude, Gemini, Perplexity):
+#     wrangler secret put DATAFORSEO_LOGIN && wrangler secret put DATAFORSEO_PASSWORD
+#   or direct keys: wrangler secret put ANTHROPIC_API_KEY | OPENAI_API_KEY | PERPLEXITY_API_KEY
+VIS_DOMAIN = ""                # e.g. example.com (needed for the weekly scheduled checks)
+# secret: DASHBOARD_TOKEN  (wrangler secret put DASHBOARD_TOKEN)
+
+# The database is created automatically on first deploy (wrangler auto-provisioning).
+[[d1_databases]]
+binding = "DB"
+database_name = "twinpage"
+migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
+
+# JavaScript pre-rendering for AI bots (Cloudflare Browser Rendering)
+[browser]
+binding = "BROWSER"
+
+[triggers]
+crons = ["17 3 * * *"]         # daily retention sweep (90 days)

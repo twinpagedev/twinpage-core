@@ -1,0 +1,3 @@
+# Secret for the Twinpage dashboard at /_twinpage?token=...
+# Any long random string, e.g. the output of: openssl rand -hex 32
+DASHBOARD_TOKEN=

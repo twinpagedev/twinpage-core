@@ -1,0 +1,34 @@
+{
+  "name": "twinpage",
+  "version": "0.0.1",
+  "description": "Your site, as AI sees it. Open source.",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@cloudflare/puppeteer": "1.4.0",
+    "hono": "^4.13.23",
+    "node-html-markdown": "^2.0.0",
+    "node-html-parser": "6.1.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "typescript": "^7.0.2",
+    "vitest": "~4.1.12",
+    "wrangler": "^4.168.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/twinpagedev/twinpage",
+    "directory": "packages/worker"
+  }
+}

@@ -1,0 +1,8 @@
+Twinpage core is licensed per file. Each source file starts with an
+SPDX-License-Identifier line naming its license:
+
+  MIT          -> LICENSE-MIT   (the edge engine)
+  AGPL-3.0-only -> LICENSE-AGPL (dashboard, AI visibility tracking, reports)
+
+See LICENSING.md for the full map. The name "Twinpage" and the logo are not
+covered by either license; see TRADEMARK.md.
