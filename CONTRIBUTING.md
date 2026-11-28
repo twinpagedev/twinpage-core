@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for helping. Issues and pull requests are welcome.
+Thanks for helping. Issues, bug reports and new bot user agents are welcome.
+
+**Pull requests:** we're not merging outside code until December 17, 2026. Until then, please open an issue instead (a description of the change or the bot's user agent string is enough).
 
 - Run `pnpm install` then `pnpm test` before opening a pull request.
 - Keep the hard rules: people and search engines (Googlebot, Bingbot) always get the site unchanged; twins contain only the page's own content; no IP addresses are stored.
