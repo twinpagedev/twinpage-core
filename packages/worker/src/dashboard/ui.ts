@@ -7,132 +7,242 @@
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export const LOGO = `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="12" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="6.5" width="12" height="15" rx="2.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/><path d="M12.5 11h6M12.5 14h6M12.5 17h3.5" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const GHOST = `<g transform="rotate(-8 51 50)"><path d="M30 14 H64 L86 34 V70 C86 77 81 80 76 77 C71 74 67 75 63 80 C59 86 51 86 47 80 C44 75 39 75 35 80 C31 85 22 84 19 77 C17 73 16 71 16 67 V28 C16 20 22 14 30 14 Z" fill="#FBF1E8"/><path d="M64 14 L86 34 L73 35 C67.5 35.5 64.5 32.5 64.5 27 Z" fill="#ECD2C2"/><ellipse cx="41" cy="51" rx="3.6" ry="5" fill="#141414"/><ellipse cx="60" cy="51" rx="3.6" ry="5" fill="#141414"/><circle cx="31" cy="61" r="4" fill="#FF86AC"/><circle cx="70" cy="61" r="4" fill="#FF86AC"/></g>`;
+/** The mark: orange tile with the page mascot. */
+export const LOGO = `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FF7A2A"/><stop offset=".3" stop-color="#F4521D"/><stop offset=".68" stop-color="#E33C13"/><stop offset="1" stop-color="#EE4A18"/></linearGradient></defs><rect width="100" height="100" rx="28" fill="url(#tpg)"/><g transform="translate(13 12) scale(.75)">${GHOST}</g></svg>`;
+/** Mark + wordmark ("twinpage."). */
+export const BRAND = `${LOGO}<span>twinpage<span class="dotc">.</span></span>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="28" fill="#F4521D"/><g transform="translate(13 12) scale(.75)">${GHOST}</g></svg>`;
+
+/** Stroke icons (24px grid, currentColor). */
+const ic = (d: string, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ICONS = {
+  overview: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  chat: '<path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 8V4.5M9.5 14h.01M14.5 14h.01"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2l-5.6 5.6a1.8 1.8 0 0 0 2.5 2.5l5.6-5.6a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.3-.4-.4-2.3z"/>',
+  grow: '<path d="M3.5 17 9 11.5l4 4 7.5-7.5"/><path d="M14.5 8h6v6"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',
+  sites: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9h17M8 14h3"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.7 5.4 3.7 8.5s-1.2 5.9-3.7 8.5c-2.5-2.6-3.7-5.4-3.7-8.5s1.2-5.9 3.7-8.5z"/>',
+  bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  cursor: '<path d="m4 4 7 16 2.2-6.8L20 11z"/>',
+  loop: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  page: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  facts: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13l2 2 4-4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6 8.5-6"/>',
+  thread: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  check: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4.5 18h.01"/>',
+  download: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
+};
+export const icon = (k: keyof typeof ICONS, size = 18) => ic(ICONS[k], size);
+const hi = (k: keyof typeof ICONS, tone = "") => `<span class="hi${tone ? " " + tone : ""}">${icon(k, 16)}</span>`;
 
 const CSS = `
-:root{color-scheme:dark;
---bg:#0a0b0d;--surface:#101216;--surface-2:#15181d;--line:#1f232a;--line-2:#2a2f38;
---text:#eceef1;--text-2:#9aa1ad;--text-3:#646b78;
---accent:#c8f169;--accent-ink:#0a0b0d;
---s-on-demand:#338ced;--s-search:#e76624;--s-training:#00a888;--s-other:#d28e05;
---good:#0aac23;--bad:#dc3c3d;
---mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
---sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+:root{color-scheme:light;
+--bg:#F3EDE7;--panel:#FBF9F7;--surface:#FFFFFF;--surface-2:#F7F2ED;--sunk:#FBF9F7;--line:#EEE7E0;--line-2:#E6DED6;--line-3:#F3EDE7;
+--text:#1A1A1A;--text-2:#5F554E;--text-3:#7A6F67;
+--accent:#C2410C;--accent-ink:#FFFFFF;--brand:#F4521D;--tint:#FFE8DD;--tint-2:#FFF3EA;--ink:#2A2523;
+--s-on-demand:#F4521D;--s-search:#2A2523;--s-training:#FFC7AA;--s-other:#FF86AC;
+--good:#1F6B43;--good-bg:#E3F2E8;--bad:#A3204F;--bad-bg:#FFEEF3;--warn:#9A3412;--warn-bg:#FFF1EA;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+--sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.wrap{max-width:1200px;margin:0 auto;padding:28px 24px 64px}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 240px;max-width:264px;padding:22px 16px;display:flex;flex-direction:column;gap:18px}
+.side .brand{padding:0 10px;text-decoration:none}
+.site-pill{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-2);background:var(--sunk);border-radius:14px;text-decoration:none}
+.site-pill .fav{flex:none;width:36px;height:36px;border-radius:10px;background:var(--tint);border:1px solid #F8CDB8;color:var(--accent);display:grid;place-items:center}
+.site-pill b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-pill small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
+.tabs{display:flex;flex-direction:column;gap:3px}
+.tabs button,.side .lnk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:12px;color:var(--text-2);font-size:15px}
+.tabs button:hover,.side .lnk:hover{background:rgb(255 255 255 / .55);color:var(--text)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgb(60 30 10 / .06),0 0 0 1px #ECE4DC}
+.tabs button[aria-selected="true"] svg{color:var(--brand)}
+.tabs button:focus-visible,.side .lnk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.side .more{border-top:1px solid var(--line-2);padding-top:14px;display:flex;flex-direction:column;gap:3px}
+.shell{flex:999 1 560px;min-width:0;padding:12px 12px 12px 0;display:flex}
+.panel{flex:1;min-width:0;background:var(--panel);border-radius:22px;box-shadow:0 0 0 1px #ECE4DC,0 8px 30px rgb(60 30 10 / .05);display:flex;flex-direction:column}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px}
+.topbar .right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wrap{padding:8px 28px 40px;display:flex;flex-direction:column;gap:18px}
+.title h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em}.title p{margin:4px 0 0;font-size:16px;color:var(--text-2)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;font-size:16px}
-.logo{width:24px;height:24px;color:var(--text)}
-.brand .host{color:var(--text-3);font-family:var(--mono);font-weight:400;font-size:13px}
-.right{display:flex;align-items:center;gap:14px}
-.live{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:12px;font-family:var(--mono)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
-.dot.on{background:var(--accent);box-shadow:0 0 0 4px rgb(200 241 105 / .12)}
-.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:3px}
-.seg button{all:unset;cursor:pointer;font:500 12px var(--mono);color:var(--text-2);padding:5px 11px;border-radius:6px}
-.seg button[aria-pressed=true]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
-.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h2{margin:0;font-size:13px;font-weight:500;color:var(--text-2);letter-spacing:.01em}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-style:italic;letter-spacing:-.04em;font-size:20px;color:var(--text)}
+.brand .dotc{color:var(--brand)}
+.logo{width:28px;height:28px;flex:none}
+.brand .host{color:var(--text-3);font-family:var(--mono);font-weight:400;font-style:normal;letter-spacing:0;font-size:13px}
+.right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);color:var(--text-2);font-size:14px;font-weight:600}
+.live.on{background:#EAF5EE;border-color:#D6EBDE;color:var(--good)}
+.dot{width:8px;height:8px;border-radius:50%;background:#C9BFB7}
+.dot.on{background:#2E8B57;box-shadow:0 0 0 4px #D6EBDE}
+.seg{display:inline-flex;background:#F1EBE5;border-radius:12px;padding:3px}
+.seg button{all:unset;cursor:pointer;font:500 14px var(--sans);color:var(--text-2);height:38px;min-width:46px;text-align:center;line-height:38px;padding:0 12px;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line-2)}
+.seg button:focus-visible,.btn:focus-visible,.icon-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+.card h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--text);display:flex;align-items:center;gap:10px}
+.hi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--tint);color:var(--accent)}
+.hi.ink{background:#EFE9E4;color:var(--ink)}.hi.good{background:var(--good-bg);color:var(--good)}.hi.pink{background:var(--bad-bg);color:var(--bad)}.hi.blue{background:#EEF3FB;color:#2B4C7E}.hi.dark{background:var(--text);color:#fff}
 .card .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.kpis{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:12px;margin-bottom:12px}
-.kpi .label{font-size:12px;color:var(--text-2)}
-.kpi .num{font:500 28px/1.15 var(--mono);letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
-.kpi.hero .num{font-size:56px;letter-spacing:-.045em;margin-top:10px}
-.kpi .sub{font:12px var(--mono);color:var(--text-3);margin-top:6px}
-.delta{display:inline-block;font:500 12px var(--mono);padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--text-2);margin-left:8px;vertical-align:middle}
-.delta.up{color:var(--accent);background:rgb(200 241 105 / .1)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
+.kpi{display:flex;flex-direction:column;gap:14px;text-decoration:none;border-radius:18px;padding:20px 22px}
+.kpi .label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--text)}
+.kpi .num{font:700 36px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.kpi .sub{font-size:13px;color:var(--text-2)}
+.delta{font:600 14px var(--sans);letter-spacing:0;color:var(--text-2)}
+.delta.up{color:var(--good)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:9px;height:9px;border-radius:2px;display:inline-block}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
 .chart{position:relative;height:240px}
 .chart svg{width:100%;height:100%;display:block;overflow:visible}
-.chart .axis{fill:var(--text-3);font:11px var(--mono)}
-.chart .grid{stroke:var(--line);stroke-width:1}
-.chart .col:hover .hit{fill:rgb(255 255 255 / .03)}
-.tip{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font:12px var(--mono);min-width:150px;opacity:0;transition:opacity .08s;box-shadow:0 8px 30px rgb(0 0 0 / .4);z-index:2}
-.tip .row{display:flex;justify-content:space-between;gap:16px;color:var(--text-2)}.tip .row b{color:var(--text);font-weight:500}
-.tip .t{color:var(--text);margin-bottom:6px}
+.chart .axis{fill:var(--text-3);font:12px var(--sans)}
+.chart .grid{stroke:#EEE6DE;stroke-width:1.5;stroke-dasharray:4 4}
+.chart .col:hover .hit{fill:rgb(60 30 10 / .04)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border-radius:14px;padding:12px 14px;font:13px var(--sans);min-width:170px;opacity:0;transition:opacity .08s;box-shadow:0 0 0 1px #ECE4DC,0 10px 30px rgb(60 30 10 / .12);z-index:2}
+.tip .row{display:flex;justify-content:space-between;gap:16px;color:var(--text-2)}.tip .row b{color:var(--text);font-weight:600}
+.tip .t{color:var(--text);font-weight:700;margin-bottom:6px}
 table{width:100%;border-collapse:collapse}
-th{font-weight:500;font-size:11px;color:var(--text-3);text-align:left;padding:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
-td{padding:9px 0;border-top:1px solid var(--line);vertical-align:middle}
-td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
-td.muted{color:var(--text-3);font-family:var(--mono);font-size:12px}
-.botname{display:flex;align-items:center;gap:9px;font-weight:500}
-.vendor{color:var(--text-3);font-size:12px;font-weight:400}
-.badge{font:11px var(--mono);padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--text-2);white-space:nowrap}
-.path{text-decoration:none;font-family:var(--mono);font-size:12.5px;display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th{font-weight:600;font-size:12px;color:var(--text-2);text-align:left;padding:11px 10px;text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
+th:first-child{border-radius:11px 0 0 11px}th:last-child{border-radius:0 11px 11px 0}
+td{padding:12px 10px;border-bottom:1px solid var(--line-3);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{font-weight:700}
+td.muted{color:var(--text-2);font-size:13.5px}
+.botname{display:flex;align-items:center;gap:10px;font-weight:600}
+.vendor{color:var(--text-2);font-size:13.5px;font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--sans);padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.path{text-decoration:none;font-family:var(--mono);font-size:13.5px;display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .path:hover{color:var(--accent)}
-.bar{height:3px;border-radius:2px;background:var(--accent);margin-top:6px;opacity:.85}
-.empty{color:var(--text-3);font-size:13px;padding:22px 0;text-align:center}
-.empty code,.code{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--text)}
-.preview-form{display:flex;gap:8px}
-.field{flex:1;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font-family:var(--mono);font-size:13px;min-width:0}
-.field .pre{color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
-.field input{all:unset;flex:1;padding:10px 0;color:var(--text);min-width:0}
-.btn{all:unset;cursor:pointer;background:var(--accent);color:var(--accent-ink);font:600 13px var(--sans);padding:10px 16px;border-radius:10px;white-space:nowrap}
-.btn.ghost{background:transparent;color:var(--text-2);border:1px solid var(--line-2);font-weight:500;padding:6px 10px;font-size:12px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.pane{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;min-width:0}
-.pane .bar2{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--text-2);gap:8px}
-.pane .bar2 b{color:var(--text);font-weight:500}
-.pane iframe{border:0;width:100%;height:460px;background:#fff}
-.pane pre{margin:0;padding:14px 16px;height:460px;overflow:auto;font:12.5px/1.6 var(--mono);color:var(--text);white-space:pre-wrap;word-break:break-word}
-.savings{font:500 12px var(--mono);color:var(--accent)}
-.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
-.checks li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
-.ic{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font:700 11px var(--mono);flex:none;margin-top:1px}
-.ic.ok{background:rgb(10 172 35 / .15);color:#3fd65a}.ic.bad{background:rgb(220 60 61 / .15);color:#ff6b6c}.ic.na{background:var(--surface-2);color:var(--text-3)}
-.checks .k{font-weight:500}.checks .v{color:var(--text-3);font:12px var(--mono);word-break:break-all}
+.bar{height:6px;border-radius:99px;background:var(--brand);margin-top:7px}
+.empty{color:var(--text-2);font-size:14px;padding:22px 0;text-align:center}
+.empty code,.code{font-family:var(--mono);font-size:13px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:var(--text)}
+.preview-form{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--sunk);border:1px solid var(--line-2);border-radius:12px;padding:0 14px;font-size:15px;min-width:0;min-height:46px}
+.field .pre{color:var(--text-3);font-family:var(--mono);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.field input{all:unset;flex:1;padding:11px 0;color:var(--text);min-width:0}
+.field input::placeholder{color:var(--text-3)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);font:600 15px var(--sans);min-height:46px;padding:0 18px;border-radius:12px;white-space:nowrap}
+.btn:hover{background:#A8380A}
+.btn.dark{background:var(--text)}.btn.dark:hover{background:#000}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line-2);font-weight:600;min-height:40px;padding:0 14px;font-size:14px}
+.btn.ghost:hover{background:var(--sunk)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;margin-top:16px}
+.pane{border-radius:16px;overflow:hidden;background:var(--surface-2);padding:5px;display:flex;flex-direction:column;min-width:0}
+.pane .bar2{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 10px;font-size:14px;color:var(--text-2);gap:8px;flex-wrap:wrap}
+.pane .bar2 b{color:var(--text);font-weight:600}
+.pane iframe{border:1px solid var(--line);border-radius:12px;width:100%;height:460px;background:#fff}
+.pane pre{margin:0;padding:18px 20px;height:460px;overflow:auto;font:13px/1.75 var(--mono);color:#EFE6DD;background:#1C1A19;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.savings{font-weight:700;color:var(--good)}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:0 24px}
+.checks li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line-3)}
+.ic{width:28px;height:28px;border-radius:9px;display:inline-grid;place-items:center;font:800 13px var(--sans);flex:none}
+.ic.ok{background:var(--good-bg);color:var(--good)}.ic.bad{background:var(--warn-bg);color:var(--warn)}.ic.na{background:#F1EBE5;color:var(--text-2)}
+.checks .k{font-weight:600}.checks .v{color:var(--text-2);font:13px var(--mono);word-break:break-all}
 .vis-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.vis-rate{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
-.vis-rate .num{font:500 26px/1.1 var(--mono);letter-spacing:-.03em;margin-top:6px}
-.vis-rate .sub{font:12px var(--mono);color:var(--text-3);margin-top:4px}
-.vcell{font:12px var(--mono);white-space:nowrap}
-.vcell.yes{color:var(--accent)}.vcell.tone-positive{color:#3fd65a;white-space:normal}.vcell.tone-neutral{color:var(--text-2);white-space:normal}.vcell.tone-negative{color:#ff8a8a;white-space:normal}.vcell.no{color:var(--text-3)}.vcell.err{color:#ff8a8a}
-.vq{max-width:420px}
+.vis-rate{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--sunk)}
+.vis-rate .label{font-size:14px;font-weight:600}
+.vis-rate .num{font:700 28px/1.1 var(--sans);letter-spacing:-.03em;margin-top:6px}
+.vis-rate .sub{font-size:13px;color:var(--text-2);margin-top:4px}
+.vcell{display:inline-block;font:700 13px var(--sans);white-space:nowrap;padding:4px 9px;border-radius:8px;background:#F1EBE5;color:var(--text-2)}
+.vcell.yes{background:var(--good-bg);color:var(--good)}.vcell.tone-positive{background:transparent;padding:0;color:var(--good);font-weight:600;white-space:normal}.vcell.tone-neutral{background:transparent;padding:0;color:var(--text-2);font-weight:600;white-space:normal}.vcell.tone-negative{background:transparent;padding:0;color:var(--bad);font-weight:600;white-space:normal}.vcell.no{background:transparent;padding:0;font-weight:500;color:var(--text-2)}.vcell.err{background:var(--bad-bg);color:var(--bad)}
+.vq{max-width:420px;font-weight:600}
 #vis-table td,#vis-table th,#vis-sov td,#vis-sov th{padding-right:14px;vertical-align:top}
-#vis-sov th small{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-3)}
-.vq details summary{cursor:pointer;color:var(--text-3);font-size:12px;margin-top:4px}
-.vq details p{font-size:12.5px;color:var(--text-2);margin:6px 0 0;line-height:1.5}
-.icon-btn{all:unset;cursor:pointer;color:var(--text-3);font:12px var(--mono);padding:3px 8px;border:1px solid var(--line-2);border-radius:7px}
-.icon-btn:hover{color:var(--text)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;font-size:12px;color:var(--text-3)}
-.chip{font:12px var(--mono);border:1px solid var(--line-2);border-radius:999px;padding:3px 9px;color:var(--text-2)}
-.note{color:var(--text-3);font-size:13px;margin:0}
-.vis-sub{font-size:13px;font-weight:500;margin:22px 0 8px;color:var(--text-2)}
-.chip.you{border-color:var(--accent);color:var(--accent)}
-button.chip{cursor:pointer;background:none}
-.trend{margin:-4px 0 16px}.trend svg{width:100%;height:auto;max-height:140px;display:block}
-.brief{white-space:pre-wrap;font:12px/1.5 var(--mono);max-height:420px;overflow:auto;margin:8px 0 0}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--line)}
-.tabs button{all:unset;cursor:pointer;padding:10px 14px;font-size:14px;color:var(--text-3);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
-.tabs button:focus-visible{outline:2px solid var(--accent)}
-[data-tab][hidden]{display:none!important}
+#vis-sov th small{display:block;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-3)}
+.vq details summary{cursor:pointer;color:var(--text-2);font-size:13px;margin-top:4px;font-weight:500}
+.vq details p{font-size:13.5px;color:var(--text-2);margin:6px 0 0;line-height:1.55;font-weight:500}
+.icon-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--text);font:600 14px var(--sans);min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);white-space:nowrap}
+.icon-btn:hover{background:var(--sunk)}
+.icon-btn.dark{background:var(--text);color:#fff;border-color:var(--text)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;font-size:14px;color:var(--text-2)}
+.chip{display:inline-flex;align-items:center;font:600 13.5px var(--sans);border-radius:999px;padding:6px 12px;color:var(--text);background:var(--surface-2);border:1px solid transparent}
+.note{color:var(--text-2);font-size:14px;margin:0;line-height:1.55}
+.vis-sub{font-size:16px;font-weight:700;margin:26px 0 10px;color:var(--text)}
+.chip.you{background:var(--tint);color:var(--accent)}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:var(--line-2)}
+.trend{margin:-4px 0 16px}.trend svg{width:100%;height:auto;max-height:150px;display:block}
+.brief{white-space:pre-wrap;font:13px/1.55 var(--mono);max-height:420px;overflow:auto;margin:8px 0 0;background:var(--surface-2);padding:14px;border-radius:12px}
+[hidden],[data-tab][hidden]{display:none!important}
 details.menu{position:relative;display:inline-block}details.menu>summary{list-style:none;cursor:pointer}details.menu>summary::-webkit-details-marker{display:none}
-details.menu[open]>div{position:absolute;right:0;z-index:5;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:140px}
-.recs{margin-top:8px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;font-size:12.5px;color:var(--text-2)}.recs ol{margin:6px 0 0;padding-left:18px}.recs li{margin:4px 0}
-.facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px}
-.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-3)}
-.fl input,.fl textarea,.fl select{font:13px var(--sans,system-ui);color:var(--text);background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px}
-@media (max-width:920px){.facts-grid{grid-template-columns:1fr}}.chip.off{color:#ff8a8a;border-color:rgb(220 60 61 / .4);text-decoration:line-through}
-.chip button{all:unset;cursor:pointer;margin-left:6px;color:var(--text-3)}
+details.menu[open]>div{position:absolute;right:0;z-index:5;background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line-2),0 12px 30px rgb(60 30 10 / .14);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:200px}
+details.menu[open]>div .icon-btn{border:0;justify-content:flex-start;width:100%}
+.recs{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:13.5px;color:var(--text-2)}.recs ol{margin:6px 0 0;padding-left:18px}.recs li{margin:4px 0}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px 14px;margin-top:14px}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:var(--text-2)}
+.fl input,.fl textarea,.fl select{font:500 15px var(--sans);color:var(--text);background:var(--sunk);border:1px solid var(--line-2);border-radius:11px;padding:11px 12px}
+.chip.off{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+.chip button{all:unset;cursor:pointer;margin-left:8px;color:var(--text-3)}
 .gaps{list-style:none;margin:0;padding:0}
-.gaps li{padding:9px 0;border-top:1px solid var(--line);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
-.gaps .d{font:13px var(--mono)}.gaps .m{color:var(--text-3);font:12px var(--mono)}
-.sugg li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
-@media (max-width:920px){.vis-rates{grid-template-columns:1fr 1fr}}
-footer{margin-top:28px;color:var(--text-3);font:12px var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:920px){.kpis{grid-template-columns:1fr 1fr}.kpi.hero{grid-column:1/-1}.grid2,.split,.checks{grid-template-columns:1fr}.wrap{padding:20px 16px 48px}}
+.gaps li{padding:12px 0;border-bottom:1px solid var(--line-3);font-size:14.5px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.gaps .d{font-weight:600}.gaps .m{color:var(--text-2);font-size:13.5px}
+#av-sources{display:flex;flex-direction:column;gap:12px;align-items:stretch}.srcrow{width:100%}.srchead{display:flex;justify-content:space-between;font-weight:600;font-size:14.5px}.srcrow .bar{height:8px}
+.sugg li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-3);font-size:14.5px}
+#next-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
+#next-list li{flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#next-list li.done{background:#F6FAF7;border-color:#DDEEE3}
+#next-list li .icon-btn{margin-left:0!important;background:var(--accent);color:#fff;border-color:var(--accent)}
+.progress{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-2);font-weight:600}
+.progress i{display:block;width:120px;height:8px;border-radius:99px;background:#F1EBE5;overflow:hidden}.progress i b{display:block;height:8px;background:var(--brand);border-radius:99px}
+.wrap[style*="max-width"]{margin:0 auto;padding-top:28px}
+/* account app */
+.center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:48px 16px}
+.center .brand{font-size:26px}.center .logo{width:36px;height:36px}
+.authcard{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 40px rgb(60 30 10 / .06);padding:32px;display:flex;flex-direction:column;gap:18px}
+.authcard h1,.page-h h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.03em}
+.authcard p{margin:0;color:var(--text-2);line-height:1.55}
+.authcard label.lbl{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
+.authcard input[type=email]{font:500 16px var(--sans);height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--sunk);color:var(--text)}
+.authcard .btn{min-height:50px;font-size:16px}
+.mailic{width:52px;height:52px;border-radius:16px;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #FFE0D1;border-top-color:var(--brand);animation:tpspin .9s linear infinite;flex:none}
+@keyframes tpspin{to{transform:rotate(360deg)}}
+.apphead{max-width:1120px;margin:0 auto;padding:22px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.appmain{max-width:1120px;margin:0 auto;padding:8px 24px 56px;display:flex;flex-direction:column;gap:22px}
+.page-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.page-h p{margin:6px 0 0;color:var(--text-2);font-size:16px}
+.sitegrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.sitecard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.sitecard .top{display:flex;align-items:center;gap:12px}.sitecard .fav{flex:none;width:42px;height:42px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:17px}
+.sitecard .h{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.st.ok{color:var(--good)}.st.wait{color:var(--warn)}.st.off{color:var(--text-2)}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{background:var(--sunk);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-2)}.mini b{font-size:22px;color:var(--text);letter-spacing:-.03em}
+.sitecard .acts{display:flex;gap:8px;flex-wrap:wrap}.sitecard .acts>*{flex:1}
+.addcard{all:unset;box-sizing:border-box;cursor:pointer;border:2px dashed #DCD2C9;border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:210px;color:var(--text-2);text-align:center}
+.addcard:hover{border-color:var(--brand)}.addcard b{color:var(--text)}
+.addcard .plus{width:46px;height:46px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2);color:var(--accent);display:grid;place-items:center}
+.connect{max-width:820px;width:100%;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 40px rgb(60 30 10 / .05);padding:30px;display:flex;flex-direction:column;gap:18px}
+.connect h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.03em}
+.stepper{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stepper li{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;color:var(--text-2)}
+.stepper li::before{content:"";height:6px;border-radius:99px;background:var(--line-2)}
+.stepper li.on,.stepper li.done{color:var(--text)}.stepper li.on::before,.stepper li.done::before{background:var(--brand)}
+.dnsrec{border:1px solid var(--line);border-radius:16px;overflow:hidden}.dnsrec td,.dnsrec th{padding:12px 16px}
+.watch{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#FFF8F3;border:1px solid #FBD9C6}
+.watch.ok{background:#F6FAF7;border-color:#DDEEE3}
+.cfbox{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+footer{color:var(--text-3);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:4px}
+.sr{position:absolute;display:block;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media (max-width:820px){.side{max-width:none;padding:16px}.tabs{flex-direction:row;flex-wrap:wrap}.tabs button{height:40px}.side .more{display:none}.shell{padding:0 8px 8px}.topbar,.wrap{padding-left:16px;padding-right:16px}.card{padding:18px}}
 `;
 
-const SCRIPT = String.raw`
+export const SCRIPT = String.raw`
 const $ = (s, el = document) => el.querySelector(s);
-const CATS = [["on-demand","On-demand"],["search","Search index"],["training","Training"],["other","Tools (.md)"]];
+const CATS = [["on-demand","Answering now"],["search","Search index"],["training","Training"],["other","Tools (.md)"]];
 const nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const fmt = (n) => (n == null ? "–" : n < 10000 ? Number(n).toLocaleString("en") : nf.format(n));
 const ago = (ts) => { if (!ts) return "never"; const s = Math.max(0, (Date.now() - ts) / 1000);
@@ -160,8 +270,8 @@ function renderSummary(s) {
   $("#k-pages").textContent = fmt(s.pages);
   $("#k-search").textContent = fmt(s.searchEngineVisits);
   const live = $("#live"); const fresh = s.lastSeen && Date.now() - s.lastSeen.ts < 86400000;
-  live.querySelector(".dot").className = "dot" + (fresh ? " on" : "");
-  live.querySelector("span:last-child").textContent = s.lastSeen ? "last AI visit " + ago(s.lastSeen.ts) + " · " + (s.lastSeen.bot || "direct .md") : "no AI visits yet";
+  live.querySelector(".dot").className = "dot" + (fresh ? " on" : ""); live.className = "live" + (fresh ? " on" : "");
+  live.querySelector("span:last-child").textContent = s.lastSeen ? "Last AI visit " + ago(s.lastSeen.ts) + " · " + (s.lastSeen.bot || "direct .md") : "no AI visits yet";
 }
 
 function renderChart(days, empty) {
@@ -288,7 +398,7 @@ function visCell(r) {
   const also = r.competitorsNamed && r.competitorsNamed.length ? el("div", { class: "vcell no", text: "also: " + r.competitorsNamed.map((n) => n + tone(n)).join(", ") }) : "";
   const youTone = s.You ? el("div", { class: "vcell tone-" + s.You.s, text: s.You.s + ": " + s.You.why }) : "";
   const wrong = r.wrongFacts && r.wrongFacts.length ? el("div", { class: "vcell tone-negative", title: r.wrongFacts.map((w) => "Says: " + w.claim + " · Actually: " + w.correct).join("\n"), text: "⚠ " + r.wrongFacts.length + " wrong fact" + (r.wrongFacts.length > 1 ? "s" : "") }) : "";
-  const main = r.cited ? el("span", { class: "vcell yes", text: "★ cited #" + r.position + (r.mentioned ? " · named" : "") })
+  const main = r.cited ? el("span", { class: "vcell yes", text: "★ cited" + (r.position ? " #" + r.position : "") + (r.mentioned ? " · named" : "") })
     : r.mentioned ? el("span", { class: "vcell yes", text: "● named" })
     : el("span", { class: "vcell no", text: "— not mentioned" });
   return el("div", {}, main, youTone, wrong, also);
@@ -318,6 +428,8 @@ async function loadVisibility() {
   if (!v.configured) {
     msg.textContent = v.offReason || "No AI engine is connected yet. Add DATAFORSEO_LOGIN + DATAFORSEO_PASSWORD (or ANTHROPIC_API_KEY, OPENAI_API_KEY, PERPLEXITY_API_KEY) to this Worker's secrets to start checking.";
   }
+  { let m = 0, n = 0; for (const r of v.rates) if (r.mentionRate != null && r.checked) { m += r.mentionRate * r.checked / 100; n += r.checked; }
+    const km = $("#k-mention"); if (km) { km.textContent = n ? Math.round((m / n) * 100) + "%" : "–"; $("#k-mention-sub").textContent = n ? "Named in " + Math.round(m) + " of " + n + " AI answers" : v.prompts.length ? "First checks run within the hour" : "Add questions to start checking"; } }
   for (const r of v.rates) rates.append(el("div", { class: "vis-rate" },
     el("div", { class: "label", text: r.label }),
     el("div", { class: "num", text: r.mentionRate == null ? "–" : r.mentionRate + "%" }),
@@ -423,12 +535,13 @@ $("#vis-form").addEventListener("submit", async (e) => {
 });
 
 function renderAiVisits(v, s) {
-  $("#av-total").textContent = fmt(v.total);
+  $("#av-total").textContent = fmt(v.total); const kf = $("#k-fromai"); if (kf) kf.textContent = fmt(v.total);
   const ratio = $("#av-ratio");
   if (ratio) ratio.textContent = s && s.visits ? (v.total ? "AI bots read " + fmt(Math.round(s.visits / v.total)) + " pages for every visitor they sent." : "AI bots read " + fmt(s.visits) + " pages and sent no visitors yet.") : "";
   const src = $("#av-sources"); src.replaceChildren();
   if (!v.total) src.append(el("span", { text: "No visits from AI answers yet. When someone clicks a link to your site in ChatGPT, Perplexity, Gemini, Claude or Copilot, it shows up here." }));
-  for (const s of v.bySource) src.append(el("span", { class: "chip", text: s.source + " · " + fmt(s.visits) }));
+  const top = Math.max(1, ...v.bySource.map((x) => x.visits));
+  for (const s of v.bySource) src.append(el("div", { class: "srcrow" }, el("div", { class: "srchead" }, el("span", { text: s.source }), el("b", { text: fmt(s.visits) })), el("div", { class: "bar", style: "width:" + Math.max(3, (s.visits / top) * 100) + "%" })));
 }
 function renderLoop(rows) {
   const tb = $("#loop tbody"); tb.replaceChildren();
@@ -436,7 +549,7 @@ function renderLoop(rows) {
   for (const r of rows.slice(0, 15)) tb.append(el("tr", {},
     el("td", {}, el("span", { class: "path", title: r.path, text: r.path })),
     el("td", { class: "n", text: r.botReads ? fmt(r.botReads) : "–" }),
-    el("td", { class: "n", title: r.citedBy.join(", "), text: r.cited ? r.cited + " (" + r.citedBy.join(", ") + ")" : "–" }),
+    el("td", { class: "n", title: r.citedBy.join(", "), text: r.cited ? fmt(r.cited) : "–" }),
     el("td", { class: "n", text: r.aiVisits ? fmt(r.aiVisits) : "–" })));
 }
 const FACT_FIELDS = [["name", "Business name"], ["description", "What you do (1–2 sentences)", "area"], ["services", "Services (one per line)", "list"], ["areaServed", "Area served"], ["address", "Address"], ["phone", "Phone"], ["email", "Email"], ["hours", "Hours"], ["priceRange", "Prices (e.g. from $1,500)"], ["founded", "Founded (year)"], ["links", "Profiles: LinkedIn, Google Business, Yelp… (one URL per line)", "list"], ["notes", "Anything else AI gets wrong about you", "area"]];
@@ -505,10 +618,10 @@ async function renderNext() {
     [!!(s && (s.emailReports || s.webhook)), "Get the weekly email or Slack alerts", "So you hear when AI starts or stops recommending you.", "fix"],
   ];
   const done = items.filter((x) => x[0]).length;
-  $("#next-progress").textContent = done + " of " + items.length + " done";
+  $("#next-progress").textContent = done + " of " + items.length + " done"; $("#next-bar").style.width = Math.round((done / items.length) * 100) + "%";
   const ul = $("#next-list"); ul.replaceChildren();
   for (const [ok, title, hint, tab] of items) {
-    const li = el("li", {}, el("span", { class: "ic " + (ok ? "ok" : "na"), text: ok ? "✓" : "·" }), el("span", { class: "d", text: title }), ok ? "" : el("span", { class: "m", text: hint }));
+    const li = el("li", { class: ok ? "done" : "" }, el("span", { class: "ic " + (ok ? "ok" : "na"), text: ok ? "✓" : "·" }), el("span", { class: "d", text: title }), ok ? "" : el("span", { class: "m", text: hint }));
     if (!ok) { const b = el("button", { class: "icon-btn", type: "button", text: "Do it", style: "margin-left:auto" }); b.addEventListener("click", () => showTab(tab)); li.append(b); }
     ul.append(li);
   }
@@ -516,8 +629,9 @@ async function renderNext() {
 }
 async function renderReadiness() {
   const ul = $("#rd-checks"); ul.replaceChildren();
-  let g; try { g = await api("readiness"); } catch (e) { $("#rd-score").textContent = "couldn't check"; return; }
+  let g; try { g = await api("readiness"); } catch (e) { $("#rd-score").textContent = "couldn't check"; const kr = $("#k-ready-sub"); if (kr) kr.textContent = "Couldn't check your homepage"; return; }
   $("#rd-score").textContent = g.score + "/100 · grade " + g.grade;
+  { const kg = $("#k-grade"); if (kg && g.grade) { kg.textContent = g.grade; $("#k-score").textContent = g.score + " / 100"; const bad = g.checks.filter((c) => !c.ok).length; $("#k-ready-sub").textContent = bad ? bad + (bad === 1 ? " fix" : " fixes") + " in the Fix tab" : "Nothing to fix"; } }
   for (const c of g.checks) ul.append(el("li", {},
     el("span", { class: "ic " + (c.ok ? "ok" : "bad"), text: c.ok ? "✓" : "!" }),
     el("span", { class: "d", text: c.label }),
@@ -601,157 +715,180 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
 $("#pv-form").addEventListener("submit", (e) => { e.preventDefault(); preview(); });
 $("#pv-copy").addEventListener("click", () => navigator.clipboard?.writeText($("#pv-md").textContent));
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(load, 150); });
+$("#go-view").addEventListener("click", () => { showTab("bots"); setTimeout(() => { $("#view").scrollIntoView({ behavior: "smooth" }); $("#pv-path").focus(); }, 0); });
 showTab((location.hash || "#overview").slice(1)); renderNext(); load(); renderSetup(); loadVisibility(); renderTrend(); renderReadiness(); renderAccess(); renderFacts(); renderLeads(); setInterval(load, 60000);
 `;
 
 export function page(title: string, nonce: string, body: string, script = ""): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title>
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="12" height="15" rx="2.5" fill="none" stroke="#eceef1" stroke-width="1.6"/><rect x="9.5" y="6.5" width="12" height="15" rx="2.5" fill="#c8f169"/></svg>')}">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(FAVICON)}">
 <style nonce="${nonce}">${CSS}</style></head><body>${body}${script ? `<script nonce="${nonce}">${script}</script>` : ""}</body></html>`;
 }
 
 export function dashboardHtml(host: string, nonce: string, version: string, whiteLabel = false, appNav = false): string {
-  const kpi = (id: string, label: string, sub: string) =>
-    `<div class="card kpi"><div class="label">${label}</div><div class="num" id="${id}">–</div><div class="sub">${sub}</div></div>`;
+  const kpi = (id: string, label: string, sub: string, k: keyof typeof ICONS, tone = "") =>
+    `<div class="card kpi"><div class="label">${hi(k, tone)}${label}</div><div class="num" id="${id}">–</div><div class="sub">${sub}</div></div>`;
   const brand = whiteLabel
-    ? `<div class="brand"><span>${esc(host)}</span><span class="host">/ AI visibility</span></div>`
-    : `<div class="brand">${LOGO}<span>twinpage</span><span class="host">/ ${esc(host)}</span></div>`;
+    ? `<div class="brand"><span>${esc(host)}</span></div>`
+    : `<a class="brand" href="${appNav ? "https://app.twinpage.dev/" : "/_twinpage"}">${BRAND}</a>`;
   const footer = whiteLabel
-    ? `<footer><span>${esc(host)} · AI visibility</span><span>No IPs stored · bots get the same content humans see</span></footer>`
-    : `<footer><span>twinpage v${esc(version)} · open source · MIT</span><span>No IPs stored · bots get the same content humans see</span></footer>`;
+    ? `<footer><span>${esc(host)} · AI visibility</span><span>No IP addresses stored · search engines always get your normal site</span></footer>`
+    : `<footer><span>Twinpage v${esc(version)} · open-source core</span><span>No IP addresses stored · search engines always get your normal site</span></footer>`;
+  const tab = (go: string, label: string, k: keyof typeof ICONS) => `<button data-go="${go}" role="tab">${icon(k)}<span>${label}</span></button>`;
+  const title = (t: string, h: string, p: string) => `<div class="title" data-tab="${t}"><h1>${h}</h1><p>${p}</p></div>`;
   return page(whiteLabel ? `AI visibility · ${host}` : `Twinpage · ${host}`, nonce, `
-<div class="wrap">
-<header>
+<div class="app">
+<aside class="side">
   ${brand}
+  <div class="site-pill"><span class="fav">${icon("globe")}</span><span style="min-width:0"><b>${esc(host)}</b><small><span class="dot on"></span>Live</small></span></div>
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    ${tab("overview", "Overview", "overview")}${tab("vis", "AI visibility", "chat")}${tab("bots", "Bots &amp; pages", "bot")}${tab("fix", "Fix", "wrench")}${tab("grow", "Grow", "grow")}${tab("settings", "Settings", "sliders")}
+  </nav>
+  ${appNav ? `<div class="more"><a class="lnk" href="https://app.twinpage.dev/">${icon("sites")}All sites</a><a class="lnk" href="https://app.twinpage.dev/billing">${icon("card")}Billing</a><a class="lnk" href="mailto:hello@twinpage.dev">${icon("help")}Help</a></div>` : ""}
+</aside>
+<div class="shell"><div class="panel">
+<div class="topbar">
+  <div class="live" id="live"><span class="dot"></span><span>loading…</span></div>
   <div class="right">
-    ${appNav ? `<a class="icon-btn" href="/" title="All your sites">← All sites</a>` : ""}
-    <div class="live" id="live"><span class="dot"></span><span>loading…</span></div>
     <div class="seg" role="group" aria-label="Date range"><button data-r="7d">7d</button><button data-r="30d">30d</button><button data-r="90d">90d</button></div>
-    <a class="icon-btn" id="pdf" href="/_twinpage/api/report?range=30d" title="Client-ready PDF report for this date range">PDF report</a>
-    <button class="icon-btn" id="share" type="button" title="Read-only report link for a client, valid 30 days">Share link</button>
+    <a class="icon-btn" id="pdf" href="/_twinpage/api/report?range=30d" title="Client-ready PDF report for this date range">${icon("download", 16)}PDF report</a>
+    <button class="icon-btn" id="share" type="button" title="Read-only report link for a client, valid 30 days">${icon("link", 16)}Share link</button>
+    <button class="icon-btn dark" id="go-view" type="button">${icon("eye", 16)}View as AI</button>
   </div>
-</header>
-<nav class="tabs" role="tablist" aria-label="Dashboard sections">
-  <button data-go="overview" role="tab">Overview</button><button data-go="vis" role="tab">AI visibility</button><button data-go="bots" role="tab">Bots &amp; pages</button><button data-go="fix" role="tab">Fix</button><button data-go="grow" role="tab">Grow</button><button data-go="settings" role="tab">Settings</button>
-</nav>
+</div>
+<div class="wrap">
+${title("overview", "Overview", "Which AI bots read your site, and whether AI names you.")}
+${title("vis", "AI visibility", "Do AI assistants name and cite you? Your questions are re-checked every week.")}
+${title("bots", "Bots &amp; pages", "Which AI bots came, what they read, and what they got.")}
+${title("fix", "Fix", "Make your site easy for AI to read, quote and get right.")}
+${title("grow", "Grow", "Places to show up, content to write, and people who found you through AI.")}
+${title("settings", "Settings", esc(host))}
 
-<section data-tab="overview" class="card" id="next" style="margin-bottom:12px">
-  <div class="head"><h2>What to do next</h2><span class="vendor" id="next-progress"></span></div>
+<section data-tab="overview" class="card" id="next">
+  <div class="head"><h2>${hi("check")}What to do next</h2><span class="progress"><span id="next-progress"></span><i><b id="next-bar" style="width:0"></b></i></span></div>
   <ul class="gaps" id="next-list"></ul>
 </section>
 
 <section data-tab="overview" class="kpis">
-  <div class="card kpi hero"><div class="label">AI bot visits</div><div class="num"><span id="k-visits">–</span><span class="delta" id="k-delta"></span></div><div class="sub" id="k-prev">&nbsp;</div></div>
-  ${kpi("k-twins", "AI-ready pages sent", "clean copies served to AI bots")}
-  ${kpi("k-tokens", "Text sent to AI", "tokens (≈ 4 characters each)")}
-  ${kpi("k-bots", "Distinct bots", "AI agents & crawlers")}
-  ${kpi("k-search", "Search engine visits", "Google & co. see your normal site")}
+  <div class="card kpi"><div class="label">${hi("bot")}AI bot visits</div><div class="num"><span id="k-visits">–</span><span class="delta" id="k-delta"></span></div><div class="sub" id="k-prev">&nbsp;</div></div>
+  <div class="card kpi"><div class="label">${hi("chat", "ink")}AI mentions</div><div class="num"><span id="k-mention">–</span></div><div class="sub" id="k-mention-sub">Add questions to start checking</div></div>
+  <div class="card kpi"><div class="label">${hi("cursor")}Visits from AI</div><div class="num"><span id="k-fromai">–</span></div><div class="sub">People who clicked through from an AI answer</div></div>
+  <div class="card kpi"><div class="label">${hi("shield", "pink")}AI readiness</div><div class="num"><span id="k-grade">–</span><span class="delta" id="k-score"></span></div><div class="sub" id="k-ready-sub">Checking your homepage…</div></div>
 </section>
 
 <section data-tab="overview" class="card">
-  <div class="head"><h2>AI visits per day</h2>
-    <div class="legend"><span><i class="sw" style="background:var(--s-on-demand)"></i>On-demand</span><span><i class="sw" style="background:var(--s-search)"></i>Search index</span><span><i class="sw" style="background:var(--s-training)"></i>Training</span><span><i class="sw" style="background:var(--s-other)"></i>Tools (.md)</span></div>
+  <div class="head"><h2>${hi("bars")}AI visits per day</h2>
+    <div class="legend"><span><i class="sw" style="background:var(--s-on-demand)"></i>Answering now</span><span><i class="sw" style="background:var(--s-search)"></i>Search index</span><span><i class="sw" style="background:var(--s-training)"></i>Training</span><span><i class="sw" style="background:var(--s-other)"></i>Tools (.md)</span></div>
   </div>
   <div style="position:relative"><div class="chart" id="chart"></div><div class="tip" id="tip"></div></div>
 </section>
 
+<section data-tab="bots" class="kpis">
+  ${kpi("k-twins", "AI-ready pages sent", "Clean copies served to AI bots", "page")}
+  ${kpi("k-tokens", "Text sent to AI", "Tokens, about 4 characters each", "facts", "ink")}
+  ${kpi("k-bots", "Distinct bots", "AI agents and crawlers", "bot")}
+  ${kpi("k-search", "Search engine visits", "Google &amp; co. get your normal site", "globe", "blue")}
+</section>
+
 <section data-tab="bots" class="grid2">
-  <div class="card"><div class="head"><h2>By bot</h2></div>
-    <table id="bots"><thead><tr><th>Bot</th><th>Type</th><th class="n">Visits</th><th class="n">Last</th></tr></thead><tbody></tbody></table></div>
-  <div class="card"><div class="head"><h2>Top pages read by AI</h2><span class="vendor" id="k-pages-wrap"><span id="k-pages">–</span> pages</span></div>
-    <table id="pages"><thead><tr><th>Page</th><th class="n">Bots</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
+  <div class="card"><div class="head"><h2>${hi("bot", "ink")}Which AI bots came</h2></div>
+    <div style="overflow-x:auto"><table id="bots"><thead><tr><th>Bot</th><th>Type</th><th class="n">Visits</th><th class="n">Last</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="card"><div class="head"><h2>${hi("page")}Pages AI read most</h2><span class="vendor" id="k-pages-wrap"><span id="k-pages">–</span> pages</span></div>
+    <div style="overflow-x:auto"><table id="pages"><thead><tr><th>Page</th><th class="n">Bots</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
-<section data-tab="overview" class="grid2" style="margin-top:12px">
-  <div class="card"><div class="head"><h2>Visits from AI answers</h2><span class="vendor"><span id="av-total">–</span> people</span></div>
-    <p class="note">People who clicked through to your site from an AI assistant. Daily totals only; no IPs.</p>
+<section data-tab="overview" class="grid2">
+  <div class="card"><div class="head"><h2>${hi("cursor")}Visits from AI answers</h2><span class="vendor"><span id="av-total">–</span> people</span></div>
+    <p class="note">People who clicked a link to you in an AI answer. Daily totals only, no IPs.</p>
     <div class="chips" id="av-sources"></div>
-    <p class="note" id="av-ratio" style="margin-top:10px"></p></div>
-  <div class="card"><div class="head"><h2>The loop, page by page</h2><span class="vendor">read → cited → visited</span></div>
-    <table id="loop"><thead><tr><th>Page</th><th class="n">AI bot reads</th><th class="n">Cited in answers</th><th class="n">AI visits</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="av-ratio" style="margin-top:12px"></p></div>
+  <div class="card"><div class="head"><h2>${hi("loop")}The loop, page by page</h2><span class="vendor">read → cited → visited</span></div>
+    <div style="overflow-x:auto"><table id="loop"><thead><tr><th>Page</th><th class="n">AI reads</th><th class="n">Cited</th><th class="n">AI visits</th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
-<section data-tab="fix" class="grid2" style="margin-top:12px">
-  <div class="card" id="ready"><div class="head"><h2>AI readiness</h2><span class="vendor" id="rd-score">checking…</span></div>
+<section data-tab="fix" class="grid2">
+  <div class="card" id="ready"><div class="head"><h2>${hi("shield", "pink")}AI readiness</h2><span class="vendor" id="rd-score">checking…</span></div>
     <ul class="gaps" id="rd-checks"></ul></div>
-  <div class="card" id="access"><div class="head"><h2>AI bot access</h2><span class="vendor">robots.txt + enforced at the edge</span></div>
+  <div class="card" id="access"><div class="head"><h2>${hi("lock", "ink")}AI bot access</h2><span class="vendor">robots.txt + enforced at the edge</span></div>
     <p class="note" id="ac-note"></p>
     <div class="chips" id="ac-bots"></div></div>
 </section>
 
-<section data-tab="grow" class="card" id="reddit" style="margin-top:12px">
-  <div class="head"><h2>Reddit threads AI may cite</h2><button class="icon-btn" id="rd-go" type="button">Find threads</button></div>
-  <p class="note">Reddit is one of the sites AI answers cite most. Threads about your brand and your tracked topics; answer the ones that fit, honestly and as yourself.</p>
+<section data-tab="grow" class="card" id="reddit">
+  <div class="head"><h2>${hi("thread", "pink")}Reddit threads AI may cite</h2><button class="icon-btn" id="rd-go" type="button">Find threads</button></div>
+  <p class="note">Reddit is one of the sites AI answers cite most. Answer the threads that fit, honestly and as yourself.</p>
   <ul class="gaps" id="rd-list"></ul>
 </section>
 
-<section data-tab="grow" class="card" id="prospect" style="margin-top:12px">
-  <div class="head"><h2>Prospect report</h2><span class="vendor">audit any site for a pitch · PDF · max 10 a day</span></div>
-  <form class="preview-form" id="pr-form"><label class="field"><input id="pr-url" placeholder="prospect.com" aria-label="Prospect website" required></label><button class="btn" type="submit" id="pr-go">Create PDF</button></form>
-  <p class="note" id="pr-msg" role="status">Checks AI readiness and asks ChatGPT and Google's AI three questions suggested from the prospect's own site. Takes about a minute.</p>
+<section data-tab="grow" class="card" id="prospect">
+  <div class="head"><h2>${hi("trophy", "dark")}Prospect report</h2><span class="vendor">Audit any site for a pitch · PDF · up to 10 a day</span></div>
+  <form class="preview-form" id="pr-form"><label class="field">${icon("globe", 16)}<input id="pr-url" placeholder="prospect.com" aria-label="Prospect website" required></label><button class="btn" type="submit" id="pr-go">${icon("download", 16)}Create PDF</button></form>
+  <p class="note" id="pr-msg" role="status" style="margin-top:12px">Checks AI readiness and asks ChatGPT and Google's AI three questions suggested from the prospect's own site. Takes about a minute.</p>
 </section>
 
-<section data-tab="grow" class="card" id="leads" style="margin-top:12px">
-  <div class="head"><h2>Enquiries from AI agents</h2><span class="vendor" id="ld-endpoint"></span></div>
+<section data-tab="grow" class="card" id="leads">
+  <div class="head"><h2>${hi("mail", "good")}Enquiries from AI agents</h2><span class="vendor" id="ld-endpoint"></span></div>
   <ul class="gaps" id="ld-list"></ul>
 </section>
 
-<section data-tab="fix" class="card" id="facts" style="margin-top:12px">
-  <details><summary class="head" style="cursor:pointer"><h2>What AI should know about you</h2><span class="vendor">your fact sheet · used for structured data, the agent endpoint and checking AI answers</span></summary>
+<section data-tab="fix" class="card" id="facts">
+  <div class="head"><h2>${hi("facts")}What AI should know about you</h2><span class="vendor">AI answers are checked against this, and your pages get matching structured data.</span></div>
   <form id="facts-form" class="facts-grid"></form>
   <p class="note" id="facts-msg" role="status"></p>
-  <div class="head" style="margin-top:18px"><h2>Google Business Profile check</h2><span class="vendor" id="pf-market"></span></div>
-  <form class="preview-form" id="pf-form"><label class="field"><input id="pf-q" placeholder="Business name + city (default: from your fact sheet)" aria-label="Business to look up"></label><button class="btn" type="submit">Check profile</button></form>
-  <ul class="gaps" id="pf-out"></ul></details>
+  <div class="head" style="margin-top:26px"><h2>${hi("pin", "blue")}Google Business Profile check</h2><span class="vendor" id="pf-market"></span></div>
+  <form class="preview-form" id="pf-form"><label class="field"><input id="pf-q" placeholder="Business name + city (default: from your fact sheet)" aria-label="Business to look up"></label><button class="btn dark" type="submit">Check profile</button></form>
+  <ul class="gaps" id="pf-out"></ul>
 </section>
 
-<section data-tab="bots" class="card" id="view" style="margin-top:12px">
-  <div class="head"><h2>View as AI</h2><span class="vendor">What a bot gets for any page, built live from your origin</span></div>
+<section data-tab="bots" class="card" id="view">
+  <div class="head"><h2>${hi("eye", "dark")}View as AI</h2><span class="vendor">People and Google get your page. AI bots get the clean copy.</span></div>
   <form class="preview-form" id="pv-form">
     <label class="field"><span class="pre">${esc(host)}</span><input id="pv-path" value="/" spellcheck="false" autocomplete="off" aria-label="Path"></label>
-    <button class="btn" type="submit">View as AI</button>
+    <button class="btn" type="submit">${icon("eye", 16)}View as AI</button>
   </form>
   <div id="pv-out" hidden>
     <div class="split">
-      <div class="pane"><div class="bar2"><span><b>Human</b> · <span id="pv-html-stats"></span></span><a class="btn ghost" id="pv-open" target="_blank" rel="noopener">Open ↗</a></div>
+      <div class="pane"><div class="bar2"><span><b>What people see</b> · <span id="pv-html-stats"></span></span><a class="btn ghost" id="pv-open" target="_blank" rel="noopener">Open ↗</a></div>
         <iframe id="pv-frame" title="Human page" loading="lazy" referrerpolicy="same-origin"></iframe></div>
-      <div class="pane"><div class="bar2"><span><b>AI twin</b> · <span id="pv-md-stats"></span> <span class="savings" id="pv-save"></span></span><button class="btn ghost" id="pv-copy" type="button">Copy</button></div>
+      <div class="pane"><div class="bar2"><span><b>What AI reads</b> · <span id="pv-md-stats"></span> <span class="savings" id="pv-save"></span></span><button class="btn ghost" id="pv-copy" type="button">Copy</button></div>
         <pre id="pv-md"></pre></div>
     </div>
   </div>
 </section>
 
-<section data-tab="vis" class="card" id="vis" style="margin-top:12px">
-  <div class="head"><h2>AI visibility</h2><span class="vendor">Do AI assistants mention and cite you? Questions are re-checked weekly.</span></div>
+<section data-tab="vis" class="card" id="vis">
+  <div class="head"><h2>${hi("chat", "ink")}Questions you track</h2><span class="vendor">Re-checked weekly with each AI assistant</span></div>
   <div class="vis-rates" id="vis-rates"></div>
   <div class="trend" id="vis-trend"></div>
-  <form class="preview-form" id="vis-form" style="margin-bottom:14px">
-    <label class="field"><input id="vis-q" placeholder="Add a question your customers ask, e.g. best Framer agency for startups" maxlength="300" aria-label="Question to track"></label>
-    <button class="btn" type="submit">Track</button>
-    <button class="btn" type="button" id="vis-suggest">Suggest questions from my site</button>
+  <form class="preview-form" id="vis-form" style="margin-bottom:12px">
+    <label class="field"><input id="vis-q" placeholder="A question your customers ask AI, e.g. best Framer agency for startups" maxlength="300" aria-label="Question to track"></label>
+    <button class="btn dark" type="submit">Add question</button>
+    <button class="btn ghost" type="button" id="vis-suggest">Suggest from my site</button>
   </form>
-  <div class="preview-form" style="margin:-6px 0 14px"><label class="field"><input id="vis-city" placeholder="Optional city, e.g. Austin, TX" maxlength="80" aria-label="City"></label><label class="field"><input id="vis-persona" placeholder="Optional persona, e.g. a startup founder" maxlength="80" aria-label="Persona"></label></div>
+  <div class="preview-form" style="margin:0 0 14px"><label class="field"><input id="vis-city" placeholder="Optional city, e.g. Austin, TX" maxlength="80" aria-label="City"></label><label class="field"><input id="vis-persona" placeholder="Optional persona, e.g. a startup founder" maxlength="80" aria-label="Persona"></label></div>
   <ul class="gaps sugg" id="vis-sugg"></ul>
   <p class="note" id="vis-msg" role="status"></p>
   <div style="overflow-x:auto"><table id="vis-table"><thead><tr><th>Question</th></tr></thead><tbody></tbody></table></div>
-  <h3 class="vis-sub">Competitors &amp; share of voice</h3>
+  <h3 class="vis-sub" id="competitors">Competitors &amp; share of voice</h3>
   <form class="preview-form" id="vis-comp-form" style="margin-bottom:10px">
-    <label class="field"><input id="vis-comp" placeholder="Competitor name or domain, e.g. acmestudio.com" maxlength="80" aria-label="Competitor"></label>
-    <button class="btn" type="submit">Add</button>
+    <label class="field"><input id="vis-comp" placeholder="Competitor name or website, e.g. acmestudio.com" maxlength="80" aria-label="Competitor"></label>
+    <button class="btn ghost" type="submit">Add</button>
   </form>
   <div class="chips" id="vis-comp-list" style="margin-top:0;margin-bottom:10px"></div>
-  <table id="vis-sov"><thead><tr><th>Brand</th></tr></thead><tbody></tbody></table>
-  <h3 class="vis-sub">Citation gaps: where AI looks for these questions, and you're not there</h3>
+  <div style="overflow-x:auto"><table id="vis-sov"><thead><tr><th>Brand</th></tr></thead><tbody></tbody></table></div>
+  <h3 class="vis-sub">Citation gaps: sites AI reads for these questions where you're not listed</h3>
   <ul class="gaps" id="vis-gaps"></ul>
 </section>
 
-<section data-tab="settings" class="card" style="margin-top:12px">
-  <div class="head"><h2>Setup check</h2></div>
+<section data-tab="settings" class="card">
+  <div class="head"><h2>${hi("link", "good")}Connection &amp; setup</h2></div>
   <ul class="checks" id="checks"><li><span class="ic na">–</span><div><div class="k">Checking…</div></div></li></ul>
 </section>
 
 ${footer}
+</div>
+</div></div>
 </div>`, SCRIPT);
 }
 
@@ -759,7 +896,7 @@ export function loginHtml(host: string, nonce: string, state: "anonymous" | "bad
   if (hosted && state !== "bad-token" && !whiteLabel) {
     return page("Twinpage", nonce, `
 <div class="wrap" style="max-width:440px;padding-top:12vh">
-  <div class="brand" style="margin-bottom:22px">${LOGO}<span>twinpage</span><span class="host">/ ${esc(host)}</span></div>
+  <div class="brand" style="margin-bottom:22px">${BRAND}<span class="host">/ ${esc(host)}</span></div>
   <div class="card">
     <p style="margin:0 0 16px;color:var(--text-2)">Your dashboard lives in your Twinpage account.</p>
     <a class="btn" href="https://app.twinpage.dev/">Sign in to Twinpage</a>
@@ -776,7 +913,7 @@ export function loginHtml(host: string, nonce: string, state: "anonymous" | "bad
         : "Enter your dashboard token (the DASHBOARD_TOKEN you set when you deployed Twinpage), or open the link with ?token= you saved.";
   return page(whiteLabel ? `AI visibility · ${host}` : "Twinpage", nonce, `
 <div class="wrap" style="max-width:440px;padding-top:12vh">
-  <div class="brand" style="margin-bottom:22px">${whiteLabel ? `<span>${esc(host)}</span>` : `${LOGO}<span>twinpage</span><span class="host">/ ${esc(host)}</span>`}</div>
+  <div class="brand" style="margin-bottom:22px">${whiteLabel ? `<span>${esc(host)}</span>` : `${BRAND}<span class="host">/ ${esc(host)}</span>`}</div>
   <div class="card">
     <p style="margin:0 0 16px;color:var(--text-2)">${msg}</p>
     ${state === "disabled" ? "" : `<form method="get" action="/_twinpage" class="preview-form"><label class="field"><input name="token" type="password" placeholder="Token" autocomplete="current-password" aria-label="Dashboard token" required></label><button class="btn" type="submit">Open</button></form>`}
