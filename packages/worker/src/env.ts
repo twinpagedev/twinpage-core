@@ -62,6 +62,13 @@ export interface Env {
   AI?: Ai;
   /** app.twinpage.dev (hosted only): signing secret, Polar orders DB, Cloudflare for SaaS */
   APP_SECRET?: string;
+  /** optional "Continue with Google / GitHub" on app.twinpage.dev (OAuth client credentials, secrets) */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  /** sign-in requests per visitor (the IP is never stored) */
+  LOGIN_LIMIT?: RateLimit;
   ORDERS_DB?: D1Database;
   CF_API_TOKEN?: string;
   CF_ZONE_ID?: string;
