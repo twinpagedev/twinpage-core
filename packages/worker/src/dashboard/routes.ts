@@ -22,8 +22,8 @@ import { sendWebhook, validWebhook } from "../webhook";
 import { PITCH_DAILY_CAP, prospectHtml, prospectReport, usageTake } from "../pitch";
 import { redditThreads } from "../reddit";
 import { agentOn, webmcpOn } from "../agent";
-import { _clearFactsCache } from "../schema";
-import { blockedBots, signalsOn } from "../robots";
+import { _clearFactsCache, schemaOn } from "../schema";
+import { blockedBots, rslOn, signalsOn } from "../robots";
 import { AI_BOTS } from "../bots";
 import { hooks } from "../hooks";
 
@@ -130,7 +130,7 @@ const maskEmail = (e: string) => e.replace(/^(.)[^@]*(@.*)$/, "$1•••$2");
 // self-host sets REPORT_EMAIL / BLOCK_BOTS / ROBOTS_SIGNALS on the Worker.
 dashboard.get("/api/settings", async (c) => {
   const bots = AI_BOTS.map((b) => ({ name: b.name, vendor: b.vendor, category: b.category }));
-  const common = { emailConfigured: emailConfigured(c.env), bots, blockedBots: blockedBots(c.env), robotsSignals: signalsOn(c.env), webmcp: webmcpOn(c.env), market: marketOf(c.env), markets: MARKETS, webhook: c.env.ALERT_WEBHOOK ? c.env.ALERT_WEBHOOK.replace(/^(https:\/\/[^/]+\/).{6,}$/, "$1…") : null };
+  const common = { emailConfigured: emailConfigured(c.env), bots, blockedBots: blockedBots(c.env), robotsSignals: signalsOn(c.env), webmcp: webmcpOn(c.env), twinMode: config(c.env).twinMode, schema: schemaOn(c.env), rsl: rslOn(c.env), agentEndpoint: agentOn(c.env), market: marketOf(c.env), markets: MARKETS, webhook: c.env.ALERT_WEBHOOK ? c.env.ALERT_WEBHOOK.replace(/^(https:\/\/[^/]+\/).{6,}$/, "$1…") : null };
   if (c.env.SITE && c.env.DB) {
     const t = await c.env.DB.prepare("SELECT owner_email, email_reports FROM tenants WHERE hostname = ?1").bind(c.env.SITE).first<{ owner_email: string; email_reports: number }>().catch(() => null);
     if (t) return c.json({ ...common, emailReports: t.email_reports === 1, reportEmail: maskEmail(t.owner_email), canToggle: true });
@@ -161,6 +161,10 @@ dashboard.post("/api/settings", async (c) => {
     sets.push(`webhook_url = ?${args.length + 1}`); args.push(url);
   }
   if ("webmcp" in body) { sets.push(`webmcp = ?${args.length + 1}`); args.push(body.webmcp ? 1 : 0); }
+  if ("twinMode" in body) { sets.push(`twin_mode = ?${args.length + 1}`); args.push(body.twinMode === "crawlers" ? "crawlers" : "request"); }
+  if ("schema" in body) { sets.push(`schema_inject = ?${args.length + 1}`); args.push(body.schema ? 1 : 0); }
+  if ("rsl" in body) { sets.push(`rsl = ?${args.length + 1}`); args.push(body.rsl ? 1 : 0); }
+  if ("agentEndpoint" in body) { sets.push(`agent_endpoint = ?${args.length + 1}`); args.push(body.agentEndpoint ? 1 : 0); }
   if ("blockedBots" in body) {
     if (!Array.isArray(body.blockedBots)) throw new ApiError(400, "blockedBots must be a list");
     const known = new Set(AI_BOTS.map((b) => b.name));
@@ -228,8 +232,14 @@ dashboard.put("/api/facts", async (c) => {
     throw new ApiError(400, issue ? `${issue.path.join(".") || "facts"}: ${issue.message}` : "invalid facts");
   }
 });
+/** Plan features (hosted). Self-host has no PLAN and no limits. Matches the pricing table. */
+const SHARE_PLANS = new Set(["pro_monthly", "agency_monthly", "lifetime_agency", "comp"]);
+const PROSPECT_PLANS = new Set(["agency_monthly", "comp"]);
+const planAllows = (env: Env, plans: Set<string>) => !env.PLAN || plans.has(env.PLAN);
+
 // Prospect report (agencies): audit someone else's site; HTML or PDF.
 dashboard.post("/api/prospect", async (c) => {
+  if (!planAllows(c.env, PROSPECT_PLANS)) throw new ApiError(403, "prospect audits are part of the Agency plan");
   const body = await jsonBody(c.req.raw);
   const db = needDb(c.env);
   if (!enabledEngines(c.env).length) throw new ApiError(409, "needs an AI engine (DataForSEO or an API key)");
@@ -252,6 +262,7 @@ dashboard.post("/api/reddit", async (c) => {
   catch (e) { throw new ApiError(502, e instanceof Error ? e.message : "reddit check failed"); }
 });
 dashboard.post("/api/share", async (c) => {
+  if (!planAllows(c.env, SHARE_PLANS)) throw new ApiError(403, "share links are part of the Pro and Agency plans");
   const body = await jsonBody(c.req.raw);
   const days = Number(body.days) === 90 ? 90 : 30;
   const exp = Date.now() + days * 86_400_000;

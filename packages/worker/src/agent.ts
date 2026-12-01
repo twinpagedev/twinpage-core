@@ -15,8 +15,9 @@ import { serveLlmsTxt } from "./llms";
 import { sendEmail } from "./email";
 import { sendWebhook } from "./webhook";
 import { SENTIMENT_MODEL } from "./visibility/sentiment";
+import { usageTake } from "./pitch";
 
-export const agentOn = (env: Env) => (env.AGENT_ENDPOINT ?? "true").trim().toLowerCase() !== "false";
+export const agentOn = (env: Env) => (env.AGENT_ENDPOINT ?? "").trim().toLowerCase() === "true";
 const PROTOCOL = "2025-06-18";
 const MAX_LEADS_PER_DAY = 20;
 
@@ -35,8 +36,11 @@ export const pagePath = (p: string) => p.endsWith("/index.md") ? p.slice(0, -8) 
 
 async function readTwin(c: Ctx, rawPath: string): Promise<string | null> {
   const path = pagePath(rawPath);
-  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/_")) return null;
-  const u = new URL(path, new URL(c.request.url).origin);
+  // only same-site paths: "\\" and control chars would let the URL parser jump to another host
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/_") || /[\\\x00-\x20\x7f]/.test(path)) return null;
+  const origin = new URL(c.request.url).origin;
+  const u = new URL(path, origin);
+  if (u.origin !== origin) return null;
   const req = new Request(u.toString(), { headers: { accept: "text/markdown" } });
   const out = await serveTwin(req, { kind: "md-request", sourcePath: u.pathname, mdPath: false }, c.cfg, c.env, c.ctx).catch(() => null);
   if (!out || out.served !== "twin") { await out?.response.body?.cancel(); return null; }
@@ -99,7 +103,8 @@ async function contact(c: Ctx, args: Record<string, unknown>, agent: string | nu
   if (n >= MAX_LEADS_PER_DAY) throw new Error("this business has received too many enquiries today; try again tomorrow");
   await db.prepare("INSERT INTO agent_leads (site, ts, name, email, message, agent) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(site, Date.now(), name, email, message, agent).run();
   const host = new URL(c.request.url).hostname;
-  await sendWebhook(c.env, "lead.received", host, `New enquiry via an AI agent for ${host}: ${name} <${email}>\n${message.slice(0, 500)}`, { name, email, message, agent });
+  const plain = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  await sendWebhook(c.env, "lead.received", host, `New enquiry via an AI agent for ${host}: ${plain(name)} (${plain(email)})\n${plain(message.slice(0, 500))}`, { name, email, message, agent });
   if (c.env.REPORT_EMAIL) {
     await sendEmail(c.env, {
       to: c.env.REPORT_EMAIL,
@@ -108,6 +113,18 @@ async function contact(c: Ctx, args: Record<string, unknown>, agent: string | nu
     });
   }
   return "Sent. The business will reply by email.";
+}
+
+/** Per-visitor rate limit (IP never stored) + a daily cap per site for anything that costs AI or origin fetches. */
+const ASK_PER_DAY = 300;
+async function allowed(c: Ctx, kind: "ask" | "read" | "contact"): Promise<string | null> {
+  if (c.env.AGENT_LIMIT) {
+    const ip = c.request.headers.get("cf-connecting-ip") ?? "anon";
+    const { success } = await c.env.AGENT_LIMIT.limit({ key: `${kind}|${c.env.SITE ?? new URL(c.request.url).hostname}|${ip}` });
+    if (!success) return "too many requests; try again in a minute";
+  }
+  if (kind === "ask" && c.env.DB && !(await usageTake(c.env, c.env.DB, "agent-ask", ASK_PER_DAY))) return "this site's AI answers are used up for today; try again tomorrow";
+  return null;
 }
 
 type Json = Record<string, any>;
@@ -126,15 +143,19 @@ async function callTool(c: Ctx, name: string, args: Json, agent: string | null) 
       return text(hits.length ? hits.map((p) => `- ${p.title}: ${p.url}${p.description ? ` (${p.description})` : ""}`).join("\n") : "No matching pages.");
     }
     case "read_page": {
+      { const no = await allowed(c, "read"); if (no) return text(no); }
       const t = await readTwin(c, String(args.path ?? "/"));
       return text(t ?? "That page isn't available.");
     }
     case "ask": {
+      { const no = await allowed(c, "ask"); if (no) return text(no); }
       const a = await answer(c, String(args.question ?? ""));
       return text(`${a.answer}\n\nSources: ${a.sources.join(", ") || "none"}`);
     }
-    case "contact":
+    case "contact": {
+      const no = await allowed(c, "contact"); if (no) return text(no);
       return text(await contact(c, args, agent));
+    }
     default:
       throw Object.assign(new Error(`unknown tool ${name}`), { code: -32602 });
   }
@@ -167,7 +188,8 @@ export async function handleMcp(c: Ctx): Promise<Response> {
       case "ping": return json(rpcResult(id, {}));
       case "tools/list": return json(rpcResult(id, { tools: TOOLS }));
       case "tools/call": {
-        const agent = (params?._meta?.client as string | undefined) ?? c.request.headers.get("user-agent")?.slice(0, 120) ?? null;
+        const client = params?._meta?.client;
+        const agent = (typeof client === "string" ? client : c.request.headers.get("user-agent") ?? "").replace(/[\x00-\x1f<>]/g, "").slice(0, 120) || null;
         try {
           return json(rpcResult(id, await callTool(c, String(params.name), params.arguments ?? {}, agent)));
         } catch (e) {
@@ -186,6 +208,7 @@ export async function handleMcp(c: Ctx): Promise<Response> {
 export async function handleAsk(c: Ctx): Promise<Response> {
   const q = new URL(c.request.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 3) return json({ error: "add ?q=your question" }, 400);
+  { const no = await allowed(c, "ask"); if (no) return json({ error: no }, 429); }
   return json(await answer(c, q.slice(0, 500)));
 }
 

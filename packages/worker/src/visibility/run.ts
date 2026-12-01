@@ -9,7 +9,7 @@ import { analyze, competitorPresence, hostOf, parseCompetitor, type Competitor }
 import { enabledEngines, NO_AI_OVERVIEW, type Engine, type EngineId } from "./engines";
 import { checkAccuracy, rateSentiment, type SentimentMap, type Tone } from "./sentiment";
 import { factsText, getFacts } from "../facts";
-import { KIND_ACTION, KIND_LABEL, sourceKind } from "./sources";
+import { KIND_ACTION, KIND_LABEL, sourceKind, type SourceKind } from "./sources";
 import { refreshVolumes } from "./volume";
 import { sendAlert } from "../report";
 
@@ -119,10 +119,12 @@ export async function dueChecks(env: Env, db: D1Database, now = Date.now()): Pro
   if (!engines.length) return [];
   const interval = int(env.VIS_INTERVAL_DAYS, 7) * DAY;
   const prompts = await listPrompts(env, db);
-  const { results: last } = await db.prepare(`SELECT prompt_id, engine, MAX(ts) AS ts FROM vis_results WHERE site IS ?1 GROUP BY prompt_id, engine`).bind(siteOf(env)).all<{ prompt_id: number; engine: string; ts: number }>();
-  const lastTs = new Map(last.map((r) => [`${r.prompt_id}:${r.engine}`, r.ts]));
-  const due = prompts.flatMap((p) => engines.map((engine) => ({ p, engine, ts: lastTs.get(`${p.id}:${engine.id}`) ?? 0 })))
-    .filter((x) => now - x.ts >= interval)
+  // a check is due a full interval after its last good answer; a failed attempt is retried after a day
+  const { results: last } = await db.prepare(`SELECT prompt_id, engine, MAX(CASE WHEN error IS NULL THEN ts END) AS ok, MAX(ts) AS tried FROM vis_results WHERE site IS ?1 GROUP BY prompt_id, engine`).bind(siteOf(env)).all<{ prompt_id: number; engine: string; ok: number | null; tried: number }>();
+  const lastTs = new Map(last.map((r) => [`${r.prompt_id}:${r.engine}`, r]));
+  const retry = Math.min(interval, int(env.VIS_RETRY_HOURS, 24) * 3_600_000);
+  const due = prompts.flatMap((p) => engines.map((engine) => { const l = lastTs.get(`${p.id}:${engine.id}`); return { p, engine, ts: l?.ok ?? 0, tried: l?.tried ?? 0 }; }))
+    .filter((x) => now - x.ts >= interval && now - x.tried >= retry)
     .sort((a, b) => a.ts - b.ts);
   return due.slice(0, int(env.VIS_RUN_BUDGET, 8)).map(({ p, engine }) => ({ p, engine }));
 }
@@ -130,23 +132,50 @@ export async function dueChecks(env: Env, db: D1Database, now = Date.now()): Pro
 /** Scheduled run for one site. Returns how many engine calls were made. */
 export interface VisChange { prompt: string; engine: string; what: "now named" | "no longer named" | "now cited" | "no longer cited" }
 
+/** One check with change detection (named/cited gained or lost since the last good answer). */
+export async function checkWithChange(env: Env, domain: string, p: Prompt, engine: Engine, now = Date.now(), fetcher?: typeof fetch): Promise<VisChange[]> {
+  const db = env.DB!;
+  const prev = await db.prepare("SELECT mentioned, cited FROM vis_results WHERE site IS ?1 AND prompt_id = ?2 AND engine = ?3 AND error IS NULL ORDER BY ts DESC LIMIT 1")
+    .bind(siteOf(env), p.id, engine.id).first<{ mentioned: number; cited: number }>();
+  const cur = await checkOne(env, db, domain, p, engine, now, fetcher);
+  const out: VisChange[] = [];
+  if (!prev || cur.error !== null) return out;
+  if (prev.mentioned !== cur.mentioned) out.push({ prompt: p.prompt, engine: engine.label, what: cur.mentioned ? "now named" : "no longer named" });
+  if (prev.cited !== cur.cited) out.push({ prompt: p.prompt, engine: engine.label, what: cur.cited ? "now cited" : "no longer cited" });
+  return out;
+}
+
+/** After a site's checks: rate sentiment, refresh volumes, alert the owner about changes. */
+export async function finishRun(env: Env, domain: string, changes: VisChange[], now = Date.now()): Promise<void> {
+  if (!env.DB) return;
+  await backfillSentiment(env, env.DB, domain).catch((e) => console.error("twinpage: sentiment backfill failed", e));
+  await refreshVolumes(env, env.DB, now).catch((e) => console.error("twinpage: volume refresh failed", e));
+  if (changes.length) await sendAlert(env, domain, changes, now).catch((e) => console.error("twinpage: alert failed", e));
+}
+
+/** Run jobs `limit` at a time; stop starting new ones after `deadline` (ms epoch). */
+export async function pool<T>(jobs: T[], limit: number, run: (j: T) => Promise<void>, deadline = Infinity): Promise<number> {
+  const queue = [...jobs];
+  let started = 0;
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, limit), queue.length) }, async () => {
+    for (let x = queue.shift(); x !== undefined; x = queue.shift()) {
+      if (Date.now() > deadline) { queue.length = 0; break; }
+      started++;
+      await run(x).catch((e) => console.error("twinpage: check failed", e));
+    }
+  }));
+  return started;
+}
+
 /** Scheduled run for one site. Returns how many engine calls were made; alerts the owner about gained/lost mentions. */
 export async function runDue(env: Env, domain: string, now = Date.now(), fetcher?: typeof fetch): Promise<number> {
   if (!env.DB) return 0;
   const due = await dueChecks(env, env.DB, now);
   const changes: VisChange[] = [];
-  for (const { p, engine } of due) {
-    const prev = await env.DB.prepare("SELECT mentioned, cited FROM vis_results WHERE site IS ?1 AND prompt_id = ?2 AND engine = ?3 AND error IS NULL ORDER BY ts DESC LIMIT 1")
-      .bind(siteOf(env), p.id, engine.id).first<{ mentioned: number; cited: number }>();
-    const cur = await checkOne(env, env.DB, domain, p, engine, now, fetcher);
-    if (!prev || cur.error !== null) continue;
-    if (prev.mentioned !== cur.mentioned) changes.push({ prompt: p.prompt, engine: engine.label, what: cur.mentioned ? "now named" : "no longer named" });
-    if (prev.cited !== cur.cited) changes.push({ prompt: p.prompt, engine: engine.label, what: cur.cited ? "now cited" : "no longer cited" });
-  }
-  await backfillSentiment(env, env.DB, domain).catch((e) => console.error("twinpage: sentiment backfill failed", e));
-  await refreshVolumes(env, env.DB, now).catch((e) => console.error("twinpage: volume refresh failed", e));
-  if (changes.length) await sendAlert(env, domain, changes, now).catch((e) => console.error("twinpage: alert failed", e));
-  return due.length;
+  // a few at a time: Google AI Overviews can take a couple of minutes, the others seconds
+  const n = await pool(due, int(env.VIS_CONCURRENCY, 4), async ({ p, engine }) => { changes.push(...(await checkWithChange(env, domain, p, engine, now, fetcher))); });
+  await finishRun(env, domain, changes, now);
+  return n;
 }
 
 /** Rate stored answers that predate sentiment (or whose rating failed), a few per run. */
@@ -184,6 +213,15 @@ export async function removeCompetitor(env: Env, db: D1Database, id: number): Pr
 }
 
 /** Dashboard data: latest result per question × engine, plus per-engine rates over the latest results. */
+const RANGE_DAYS = 28;
+/** 95% Wilson score interval for k successes in n, as whole percents; null when n = 0. */
+export function wilson(k: number, n: number): { pct: number; lo: number; hi: number } | null {
+  if (!n) return null;
+  const z = 1.96, p = k / n, d = 1 + (z * z) / n;
+  const c = (p + (z * z) / (2 * n)) / d, m = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return { pct: Math.round(p * 100), lo: Math.max(0, Math.round((c - m) * 100)), hi: Math.min(100, Math.round((c + m) * 100)) };
+}
+
 export async function visibilityReport(env: Env, db: D1Database, domain = env.SITE || env.VIS_DOMAIN || "") {
   const prompts = await listPrompts(env, db);
   const competitors = await listCompetitors(env, db);
@@ -202,12 +240,23 @@ export async function visibilityReport(env: Env, db: D1Database, domain = env.SI
     if (!cur || (cur.error !== null && r.error === null) || (cur.error === null) === (r.error === null) && r.ts > cur.ts) pick.set(k, r);
   }
   const latest = [...pick.values()];
+  // AI answers vary run to run: also count every good answer from the last RANGE_DAYS (several weekly
+  // runs per question) and give a 95% range, so one lucky or unlucky answer doesn't read as a trend
+  const since = Date.now() - RANGE_DAYS * DAY;
+  const { results: windowRows } = await db.prepare(`SELECT prompt_id, engine, mentioned, cited, model FROM vis_results
+      WHERE site IS ?1 AND error IS NULL AND ts >= ?2`).bind(siteOf(env), since).all<{ prompt_id: number; engine: string; mentioned: number; cited: number; model: string | null }>();
   const rates = engines.map((e) => {
     const rows = latest.filter((r) => r.engine === e.id && r.error === null);
     const pct = (k: "mentioned" | "cited") => (rows.length ? Math.round((rows.filter((r) => r[k] === 1).length / rows.length) * 100) : null);
     // Google only shows an AI Overview for some queries; count how many had one
     const shown = e.id === "google" ? rows.filter((r) => r.model !== NO_AI_OVERVIEW).length : undefined;
-    return { ...e, checked: rows.length, mentionRate: pct("mentioned"), citeRate: pct("cited"), ...(shown !== undefined ? { shown } : {}) };
+    const win = windowRows.filter((r) => r.engine === e.id && active.has(r.prompt_id) && r.model !== NO_AI_OVERVIEW);
+    const named = wilson(win.filter((r) => r.mentioned === 1).length, win.length);
+    const cited = wilson(win.filter((r) => r.cited === 1).length, win.length);
+    // the model that actually answered most recently (what the API reported)
+    const model = rows.map((r) => r.model).find((m) => m && m !== NO_AI_OVERVIEW) ?? null;
+    return { ...e, checked: rows.length, mentionRate: pct("mentioned"), citeRate: pct("cited"), ...(shown !== undefined ? { shown } : {}),
+      model, range: { answers: win.length, days: RANGE_DAYS, named, cited } };
   });
   const ok = latest.filter((r) => r.error === null);
   const srcOf = (r: StoredResult) => JSON.parse(r.sources ?? "[]") as string[];
@@ -262,6 +311,30 @@ export async function visibilityReport(env: Env, db: D1Database, domain = env.SI
     });
   const topSources = citationGaps.slice(0, 8).map((g) => ({ domain: g.domain, n: g.questions }));
 
+  // every domain the AI answers cite (you included), and the mix by source type
+  const citeMap = new Map<string, { domain: string; citations: number; questions: Set<number>; engines: Set<string>; you: boolean; competitor: boolean }>();
+  for (const r of ok) {
+    for (const h of new Set(srcOf(r).map(hostOf).filter((x): x is string => !!x))) {
+      const you = !!site && (h === site || h.endsWith(`.${site}`));
+      const c = citeMap.get(h) ?? { domain: h, citations: 0, questions: new Set<number>(), engines: new Set<string>(), you, competitor: compDomains.some((d) => h === d || h.endsWith(`.${d}`)) };
+      c.citations++; c.questions.add(r.prompt_id); c.engines.add(r.engine); citeMap.set(h, c);
+    }
+  }
+  const citedDomains = [...citeMap.values()]
+    .sort((a, b) => b.citations - a.citations || a.domain.localeCompare(b.domain))
+    .slice(0, 50)
+    .map((c) => {
+      const kind = c.you ? "you" : sourceKind(c.domain, c.competitor);
+      return { domain: c.domain, citations: c.citations, questions: c.questions.size, engines: [...c.engines], you: c.you, kind, kindLabel: c.you ? "Your site" : KIND_LABEL[kind as SourceKind] };
+    });
+  const mix = new Map<string, { kind: string; label: string; citations: number }>();
+  for (const c of citeMap.values()) {
+    const kind = c.you ? "you" : sourceKind(c.domain, c.competitor);
+    const m = mix.get(kind) ?? { kind, label: c.you ? "Your site" : KIND_LABEL[kind as SourceKind], citations: 0 };
+    m.citations += c.citations; mix.set(kind, m);
+  }
+  const sourceMix = [...mix.values()].sort((a, b) => b.citations - a.citations);
+
   return {
     engines,
     rates,
@@ -269,6 +342,8 @@ export async function visibilityReport(env: Env, db: D1Database, domain = env.SI
     shareOfVoice,
     citationGaps,
     topSources,
+    citedDomains,
+    sourceMix,
     prompts: prompts.map((p) => ({
       id: p.id,
       prompt: p.prompt,

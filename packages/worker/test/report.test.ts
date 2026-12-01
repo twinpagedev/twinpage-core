@@ -125,3 +125,16 @@ describe("prospect report", () => {
     expect(prospectHtml(r as any, true, "myagency.com")).not.toContain("Twinpage");
   });
 });
+
+describe("plan limits (hosted)", () => {
+  const auth = { headers: { authorization: "Bearer test-token", "content-type": "application/json" } };
+  it("share links need Pro or Agency; prospect audits need Agency; self-host has no limits", async () => {
+    const share = (PLAN?: string) => call(new Request("https://gwatsin.com/_twinpage/api/share", { method: "POST", ...auth, body: JSON.stringify({ days: 30 }) }), { PLAN } as never);
+    expect((await share("solo_monthly")).status).toBe(403);
+    expect((await share("pro_monthly")).status).toBe(200);
+    expect((await share(undefined)).status).toBe(200);
+    const prospect = (PLAN?: string) => call(new Request("https://gwatsin.com/_twinpage/api/prospect", { method: "POST", ...auth, body: JSON.stringify({ url: "example.org" }) }), { PLAN } as never);
+    expect((await prospect("pro_monthly")).status).toBe(403);
+    expect((await prospect("lifetime_agency")).status).toBe(403);
+  });
+});

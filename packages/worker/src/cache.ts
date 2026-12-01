@@ -10,6 +10,8 @@ const VERSION = "twin-v2";
 export function cacheKey(publicUrl: URL, sourcePath: string, kind: string = VERSION): Request {
   const u = new URL(publicUrl.toString());
   u.pathname = sourcePath;
+  // the query string is ignored: otherwise ?anything would skip the cache and force a rebuild
+  u.search = "";
   u.searchParams.set(MARKER, kind);
   return new Request(u.toString(), { method: "GET" });
 }

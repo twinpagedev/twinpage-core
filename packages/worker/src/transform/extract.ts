@@ -131,24 +131,60 @@ function unwrapBlockLinks(root: HTMLElement) {
 }
 
 /**
+ * Elements the page's own CSS lays out as blocks (display: block / flex / grid), from its inline
+ * <style> rules and style attributes. Matches on the last part of each selector (tag and classes),
+ * which over-matches a little; it is only used to decide where a space goes.
+ */
+type BlockRule = { tag: string | null; classes: string[] };
+export function blockRules(rawHtml: string): BlockRule[] {
+  const css = [...rawHtml.slice(0, 2_000_000).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  const out: BlockRule[] = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(^|[;\s])display\s*:\s*(block|flex|grid|list-item|table)\b/i.test(m[2])) continue;
+    for (const sel of m[1].split(",")) {
+      if (/::?(before|after|marker)/i.test(sel)) continue;
+      const last = sel.trim().split(/[\s>+~]+/).pop() ?? "";
+      const tag = last.match(/^[a-z][a-z0-9-]*/i)?.[0]?.toLowerCase() ?? null;
+      const classes = [...last.matchAll(/\.([\w-]+)/g)].map((c) => c[1]);
+      if (tag || classes.length) out.push({ tag, classes });
+    }
+    if (out.length > 5000) break;
+  }
+  return out;
+}
+function laidOutAsBlock(el: HTMLElement, rules: BlockRule[]): boolean {
+  if (/display\s*:\s*(block|flex|grid)/i.test(el.getAttribute("style") ?? "")) return true;
+  const tag = el.tagName.toLowerCase();
+  return rules.some((r) => (!r.tag || r.tag === tag) && r.classes.every((c) => el.classList.contains(c)));
+}
+
+/**
  * Layout-separated siblings (<span>Design</span><span>from $1,500</span> in a
  * CSS grid) have no whitespace between them in the source, so text would run
  * together ("Designfrom"). Add a space between sibling elements whose texts
  * are both 2+ characters; single-character spans (letter animations) are left
- * alone. Only whitespace is ever added.
+ * alone. Text next to an element the CSS shows as a block ("Your site<small>unchanged</small>"
+ * with small{display:block}) gets a space too; inline elements (a wordmark's
+ * "Twin<span>page</span>") don't. Only whitespace is ever added.
  */
-function separateSiblings(root: HTMLElement) {
+function separateSiblings(root: HTMLElement, rules: BlockRule[] = []) {
+  const word2 = (s: string, end: boolean) => (end ? /\p{L}{2}$/u : /^\p{L}{2}/u).test(s);
   for (const el of root.querySelectorAll("*")) {
     const kids = el.childNodes;
     for (let i = 1; i < kids.length; i++) {
       const a = kids[i - 1];
       const b = kids[i];
-      if (a.nodeType !== 1 || b.nodeType !== 1) continue;
       const ta = a.text;
       const tb = b.text;
-      if (ta.trim().length < 2 || tb.trim().length < 2) continue;
       if (/\s$/.test(ta) || /^\s/.test(tb)) continue;
-      (b as HTMLElement).insertAdjacentHTML("beforebegin", " ");
+      if (a.nodeType === 1 && b.nodeType === 1) {
+        if (ta.trim().length < 2 || tb.trim().length < 2) continue;
+        (b as HTMLElement).insertAdjacentHTML("beforebegin", " ");
+      } else if (a.nodeType === 3 && b.nodeType === 1) {
+        if (word2(ta, true) && word2(tb, false) && laidOutAsBlock(b as HTMLElement, rules)) (b as HTMLElement).insertAdjacentHTML("beforebegin", " ");
+      } else if (a.nodeType === 1 && b.nodeType === 3) {
+        if (word2(ta, true) && word2(tb, false) && laidOutAsBlock(a as HTMLElement, rules)) (a as HTMLElement).insertAdjacentHTML("afterend", " ");
+      }
     }
   }
 }
@@ -204,7 +240,8 @@ export async function readMeta(rawHtml: string): Promise<PageMeta> {
   return (await streamingPass(rawHtml)).meta;
 }
 
-export async function extract(rawHtml: string, pageUrl: URL): Promise<Extracted> {
+/** `css`: the page's linked stylesheets, if fetched (where its layout separates words). */
+export async function extract(rawHtml: string, pageUrl: URL, css = ""): Promise<Extracted> {
   const { html, meta } = await streamingPass(rawHtml);
   const doc = parse(html, { comment: false, blockTextElements: { pre: true } });
   let base = pageUrl;
@@ -224,7 +261,7 @@ export async function extract(rawHtml: string, pageUrl: URL): Promise<Extracted>
   removeBoilerplate(root);
   unwrapBlockLinks(root);
   collapseWordRuns(root);
-  separateSiblings(root);
+  separateSiblings(root, blockRules(css ? `${rawHtml}<style>${css}</style>` : rawHtml));
   absolutize(root, base);
 
   const textLength = root.text.replace(/\s+/g, " ").trim().length;

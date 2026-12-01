@@ -11,7 +11,9 @@ export default defineConfig(async () => {
         remoteBindings: false,
         miniflare: {
           // no local headless browser in tests: pre-rendering is tested with a fake renderer
-          bindings: { DASHBOARD_TOKEN: "test-token", TEST_MIGRATIONS: migrations, PRERENDER: "false", SCHEMA: "false" },
+          // existing tests were written for the old defaults (twin for AI crawlers, additions on);
+          // the new safer defaults have their own tests (test/defaults.test.ts) that clear these
+          bindings: { DASHBOARD_TOKEN: "test-token", TEST_MIGRATIONS: migrations, PRERENDER: "false", SCHEMA: "false", TWIN_MODE: "crawlers", ROBOTS_SIGNALS: "true", RSL: "true", AGENT_ENDPOINT: "true" },
         },
       }),
     ],

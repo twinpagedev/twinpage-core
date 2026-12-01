@@ -6,7 +6,8 @@ function site(over: Record<string, Response | (() => Response)> = {}): typeof fe
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const req = new Request(input as RequestInfo, init);
     const u = new URL(req.url);
-    const r = over[u.pathname + (req.headers.get("accept") === "text/markdown" ? "#md" : "")] ?? over[u.pathname];
+    const tag = req.headers.get("accept") === "text/markdown" ? "#md" : /GPTBot/.test(req.headers.get("user-agent") ?? "") ? "#bot" : "";
+    const r = over[u.pathname + tag] ?? over[u.pathname];
     if (r) return typeof r === "function" ? r() : r.clone();
     if (u.pathname === "/") return new Response(page, { headers: { "content-type": "text/html" } });
     return new Response("not found", { status: 404, headers: { "content-type": "text/plain" } });
@@ -39,6 +40,7 @@ describe("AI-readiness score", () => {
   it("a Twinpage site gets markdown, llms.txt, signals; blocked bots and JS shells are caught", async () => {
     const good = await gradeSite("good.com", site({
       "/#md": new Response("# Acme", { headers: { "content-type": "text/markdown" } }),
+      "/#bot": new Response("# Acme", { headers: { "content-type": "text/markdown" } }),
       "/llms.txt": new Response("# Acme\n\n- [Home](https://good.com/): the homepage", { headers: { "content-type": "text/plain" } }),
       "/robots.txt": new Response("User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n", { headers: { "content-type": "text/plain" } }),
       "/sitemap.xml": new Response("<urlset></urlset>", { headers: { "content-type": "application/xml" } }),

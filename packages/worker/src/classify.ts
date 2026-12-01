@@ -87,8 +87,13 @@ export function parseServeTo(value: string | undefined): Set<BotCategory> {
 }
 
 /** Should this request get the AI twin (before fetching / fidelity checks)? */
-export function wantsTwin(c: Classification, serveTo: Set<BotCategory>): boolean {
-  if (c.kind === "md-request") return true; // explicit ask for markdown
-  if (c.kind === "ai-bot") return !!c.bot && serveTo.has(c.bot.category);
+export function wantsTwin(c: Classification, serveTo: Set<BotCategory>, mode: "request" | "crawlers" = "request"): boolean {
+  if (c.kind === "md-request") return true; // explicit ask for markdown (Accept header or a .md URL)
+  if (c.kind === "ai-bot" && mode === "crawlers") return !!c.bot && serveTo.has(c.bot.category);
   return false;
+}
+
+/** Default mode: an AI crawler asking for a normal page may get a browser-rendered copy of a JavaScript-only page. */
+export function wantsRendered(c: Classification, serveTo: Set<BotCategory>, mode: "request" | "crawlers" = "request"): boolean {
+  return mode === "request" && c.kind === "ai-bot" && !!c.bot && serveTo.has(c.bot.category);
 }

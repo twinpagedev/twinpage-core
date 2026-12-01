@@ -24,7 +24,7 @@ export async function factsFor(env: Env): Promise<Facts | null> {
 }
 
 export function schemaOn(env: Env): boolean {
-  return (env.SCHEMA ?? "true").trim().toLowerCase() !== "false";
+  return (env.SCHEMA ?? "").trim().toLowerCase() === "true";
 }
 
 const titleCase = (s: string) => decodeURIComponent(s).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

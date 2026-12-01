@@ -48,12 +48,15 @@ export async function buildWeeklyReport(env: Env, domain: string, now = Date.now
     ...(s.twins ? [`${s.twins} AI-ready pages served`] : []),
     ...b.slice(0, 3).map((x) => `${x.bot} (${x.vendor}): ${x.visits}`),
   ]);
-  section("People who came from AI answers", av.total ? [`${av.total} visits`, ...av.bySource.slice(0, 4).map((x) => `${x.source}: ${x.visits}`)] : ["None in this period yet"]);
+  section("People who came from AI answers", av.total ? [`${av.total} visit${av.total === 1 ? "" : "s"}`, ...av.bySource.slice(0, 4).map((x) => `${x.source}: ${x.visits}`)] : ["None in this period yet"]);
 
   let named = 0, checked = 0;
   if (vis && vis.prompts.length) {
     for (const r of vis.rates) { checked += r.checked; named += Math.round(((r.mentionRate ?? 0) * r.checked) / 100); }
-    section("AI visibility", vis.rates.filter((r) => r.checked).map((r) => `${r.label}: named in ${pct(r.mentionRate)}, cited in ${pct(r.citeRate)} of ${r.checked} answers`));
+    section("AI visibility (API answers with web search; they can differ from the app, and vary run to run)", vis.rates.filter((r) => r.checked).map((r) =>
+      `${r.label}: named in ${pct(r.mentionRate)}, cited in ${pct(r.citeRate)} of ${r.checked} answers` +
+      (r.range?.named ? ` · range ${r.range.named.lo}–${r.range.named.hi}% over ${r.range.answers} answers in ${r.range.days} days` : "") +
+      (r.model ? ` · ${r.model}` : "")));
     const comps = vis.shareOfVoice.filter((x: any) => !x.you).map((x: any) => {
       const vals = vis.engines.map((e) => x[e.id]?.named ?? 0);
       return { name: x.name, avg: vals.length ? Math.round(vals.reduce((a: number, v: number) => a + v, 0) / vals.length) : 0 };

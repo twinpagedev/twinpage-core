@@ -73,9 +73,10 @@ export async function summary(env: Env, days: number, now = Date.now()) {
 }
 
 export async function bots(env: Env, days: number, now = Date.now()) {
-  const { results } = await q(env, db(env), `SELECT bot, vendor, category, kind, COUNT(*) AS visits, MAX(ts) AS last FROM hits
+  const { results } = await q(env, db(env), `SELECT bot, vendor, category, kind, COUNT(*) AS visits, MAX(ts) AS last,
+              SUM(CASE WHEN verified = 1 THEN 1 ELSE 0 END) AS verified, SUM(CASE WHEN verified = 0 THEN 1 ELSE 0 END) AS unverified FROM hits
               WHERE ${AI} AND ts >= ?1 /*site*/ GROUP BY bot ORDER BY visits DESC, last DESC LIMIT 50`, now - days * DAY)
-    .all<{ bot: string | null; vendor: string | null; category: string | null; kind: string; visits: number; last: number }>();
+    .all<{ bot: string | null; vendor: string | null; category: string | null; kind: string; visits: number; last: number; verified: number; unverified: number }>();
   return results.map((r) => ({ ...r, bot: r.bot ?? "Tools reading .md pages", vendor: r.vendor ?? "Unknown tool", category: r.category ?? "other" }));
 }
 

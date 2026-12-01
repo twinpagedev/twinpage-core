@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ENGINE_LOGO, LOGOS, VENDOR_LOGO } from "./logos";
 /**
  * The dashboard: one self-contained HTML page, no framework, no external
  * requests (§6.5). All data comes from /_twinpage/api/* and is rendered with
@@ -43,6 +44,10 @@ export const ICONS = {
   download: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 9.5h.01M15 9.5h.01"/>',
+  trend: '<path d="M3.5 17 9 11.5l4 4 7.5-7.5"/><path d="M14.5 8h6v6"/>',
+  sprout: '<path d="M12 20V10M12 10c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6M12 13c0-2.8-2-4.8-5.5-4.8 0 3.2 2 5.3 5.5 4.8"/>',
   out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
 };
 export const icon = (k: keyof typeof ICONS, size = 18) => ic(ICONS[k], size);
@@ -50,156 +55,216 @@ const hi = (k: keyof typeof ICONS, tone = "") => `<span class="hi${tone ? " " + 
 
 const CSS = `
 :root{color-scheme:light;
---bg:#F3EDE7;--panel:#FBF9F7;--surface:#FFFFFF;--surface-2:#F7F2ED;--sunk:#FBF9F7;--line:#EEE7E0;--line-2:#E6DED6;--line-3:#F3EDE7;
---text:#1A1A1A;--text-2:#5F554E;--text-3:#7A6F67;
---accent:#C2410C;--accent-ink:#FFFFFF;--brand:#F4521D;--tint:#FFE8DD;--tint-2:#FFF3EA;--ink:#2A2523;
---s-on-demand:#F4521D;--s-search:#2A2523;--s-training:#FFC7AA;--s-other:#FF86AC;
---good:#1F6B43;--good-bg:#E3F2E8;--bad:#A3204F;--bad-bg:#FFEEF3;--warn:#9A3412;--warn-bg:#FFF1EA;
+--bg:#F5F5F6;--panel:#F5F5F6;--surface:#FFFFFF;--surface-2:#F7F7F8;--sunk:#FAFAFB;--line:#E9E9EB;--line-2:#E4E4E7;--line-3:#F1F1F3;
+--text:#111113;--text-2:#6B6B6F;--text-3:#707076;
+--accent:#C2410C;--accent-ink:#FFFFFF;--brand:#F4521D;--tint:#FFF1EA;--tint-2:#FFF7F2;--ink:#3F3F46;
+--s-on-demand:#F4521D;--s-search:#3F3F46;--s-training:#FFC7AA;--s-other:#FF86AC;
+--good:#15803D;--good-bg:#E8F8EE;--bad:#B42318;--bad-bg:#FEF0EF;--warn:#C2410C;--warn-bg:#FFF1EA;
+--e-chatgpt:#10A37F;--e-claude:#D97757;--e-perplexity:#1F8A99;--e-gemini:#4285F4;--e-google:#3F3F46;
 --mono:"JetBrains Mono",ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
---sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--shadow:0 1px 2px rgb(0 0 0 / .03)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
-.side{flex:1 1 240px;max-width:264px;padding:22px 16px;display:flex;flex-direction:column;gap:18px}
-.side .brand{padding:0 10px;text-decoration:none}
-.site-pill{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-2);background:var(--sunk);border-radius:14px;text-decoration:none}
-.site-pill .fav{flex:none;width:36px;height:36px;border-radius:10px;background:var(--tint);border:1px solid #F8CDB8;color:var(--accent);display:grid;place-items:center}
-.site-pill b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.site-pill small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
-.tabs{display:flex;flex-direction:column;gap:3px}
-.tabs button,.side .lnk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:12px;color:var(--text-2);font-size:15px}
-.tabs button:hover,.side .lnk:hover{background:rgb(255 255 255 / .55);color:var(--text)}
-.tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgb(60 30 10 / .06),0 0 0 1px #ECE4DC}
-.tabs button[aria-selected="true"] svg{color:var(--brand)}
+.side{flex:1 1 230px;max-width:248px;padding:16px 12px;display:flex;flex-direction:column;gap:14px;background:var(--surface);border-right:1px solid var(--line)}
+.side .brand{padding:2px 6px;text-decoration:none}
+.site-pill{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);background:var(--sunk);border-radius:10px;text-decoration:none}
+.site-pill .fav{flex:none;width:28px;height:28px;border-radius:8px;background:#FFF1E6;color:#EA580C;display:grid;place-items:center}
+.site-pill .fav svg{width:15px;height:15px}
+.site-pill b{display:block;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-pill small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)}
+.tabs{display:flex;flex-direction:column;gap:12px}
+.tabs .grp{display:flex;flex-direction:column;gap:1px}
+.tabs .gl{padding:0 10px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.tabs button,.side .lnk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:#3F3F46;font-size:14px;font-weight:500}
+.tabs button svg,.side .lnk svg{width:16px;height:16px}
+.tabs button:hover,.side .lnk:hover{background:var(--surface-2);color:var(--text)}
+.tabs button[aria-selected="true"]{background:var(--tint);color:var(--accent);font-weight:600}
 .tabs button:focus-visible,.side .lnk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.side .more{border-top:1px solid var(--line-2);padding-top:14px;display:flex;flex-direction:column;gap:3px}
-.shell{flex:999 1 560px;min-width:0;padding:12px 12px 12px 0;display:flex}
-.panel{flex:1;min-width:0;background:var(--panel);border-radius:22px;box-shadow:0 0 0 1px #ECE4DC,0 8px 30px rgb(60 30 10 / .05);display:flex;flex-direction:column}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px}
-.topbar .right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.wrap{padding:8px 28px 40px;display:flex;flex-direction:column;gap:18px}
-.title h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em}.title p{margin:4px 0 0;font-size:16px;color:var(--text-2)}
+.tabs .cnt{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--brand);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.side .more{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:1px}
+.shell{flex:999 1 560px;min-width:0;display:flex}
+.panel{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 0}
+.topbar .right{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wrap{padding:12px 20px 32px;display:flex;flex-direction:column;gap:16px}
+.title h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}.title p{margin:2px 0 0;font-size:13.5px;color:var(--text-2)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-style:italic;letter-spacing:-.04em;font-size:20px;color:var(--text)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.03em;font-size:16px;color:var(--text)}
 .brand .dotc{color:var(--brand)}
-.logo{width:28px;height:28px;flex:none}
-.brand .host{color:var(--text-3);font-family:var(--mono);font-weight:400;font-style:normal;letter-spacing:0;font-size:13px}
+.logo{width:24px;height:24px;flex:none}
+.brand .host{color:var(--text-3);font-family:var(--mono);font-weight:400;letter-spacing:0;font-size:13px}
 .right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.live{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);color:var(--text-2);font-size:14px;font-weight:600}
-.live.on{background:#EAF5EE;border-color:#D6EBDE;color:var(--good)}
-.dot{width:8px;height:8px;border-radius:50%;background:#C9BFB7}
-.dot.on{background:#2E8B57;box-shadow:0 0 0 4px #D6EBDE}
-.seg{display:inline-flex;background:#F1EBE5;border-radius:12px;padding:3px}
-.seg button{all:unset;cursor:pointer;font:500 14px var(--sans);color:var(--text-2);height:38px;min-width:46px;text-align:center;line-height:38px;padding:0 12px;border-radius:9px}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line-2)}
+.live{display:flex;align-items:center;gap:8px;height:30px;padding:0 4px;color:var(--text-2);font-size:13px;font-weight:500}
+.live.on{color:var(--text-2)}
+.dot{width:7px;height:7px;border-radius:50%;background:#C4C4C8}
+.dot.on{background:#16A34A;box-shadow:0 0 0 3px #DCFCE7}
+.seg{display:inline-flex;background:#F1F1F3;border-radius:10px;padding:3px}
+.seg button{all:unset;cursor:pointer;font:500 13px var(--sans);color:var(--text-2);height:30px;min-width:40px;text-align:center;line-height:30px;padding:0 10px;border-radius:8px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .06)}
 .seg button:focus-visible,.btn:focus-visible,.icon-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
-.card h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--text);display:flex;align-items:center;gap:10px}
-.hi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--tint);color:var(--accent)}
-.hi.ink{background:#EFE9E4;color:var(--ink)}.hi.good{background:var(--good-bg);color:var(--good)}.hi.pink{background:var(--bad-bg);color:var(--bad)}.hi.blue{background:#EEF3FB;color:#2B4C7E}.hi.dark{background:var(--text);color:#fff}
-.card .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
-.kpi{display:flex;flex-direction:column;gap:14px;text-decoration:none;border-radius:18px;padding:20px 22px}
-.kpi .label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--text)}
-.kpi .num{font:700 36px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.kpi .sub{font-size:13px;color:var(--text-2)}
-.delta{font:600 14px var(--sans);letter-spacing:0;color:var(--text-2)}
-.delta.up{color:var(--good)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text);display:flex;align-items:center;gap:8px}
+.hi{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#FFF1E6;color:#EA580C}
+.hi svg{width:14px;height:14px}
+.hi.ink{background:#F3E8FF;color:#9333EA}.hi.good{background:#E8F8EE;color:#16A34A}.hi.pink{background:#FDECF3;color:#DB2777}.hi.blue{background:#EAF2FF;color:#2563EB}.hi.dark{background:var(--text);color:#fff}
+.card .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.kpi{display:flex;flex-direction:column;gap:16px;text-decoration:none;padding:16px 18px}
+.kpi .label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--text)}
+.kpi .num{font:600 30px/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.kpi .sub{font-size:12.5px;color:var(--text-2)}
+.delta{font:500 12.5px var(--sans);letter-spacing:0;color:var(--text-2)}
+.delta.up{color:#15803D}.delta.down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:16px;align-items:start}
+@media (max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sw{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
 .chart{position:relative;height:240px}
 .chart svg{width:100%;height:100%;display:block;overflow:visible}
-.chart .axis{fill:var(--text-3);font:12px var(--sans)}
-.chart .grid{stroke:#EEE6DE;stroke-width:1.5;stroke-dasharray:4 4}
-.chart .col:hover .hit{fill:rgb(60 30 10 / .04)}
-.tip{position:absolute;pointer-events:none;background:var(--surface);border-radius:14px;padding:12px 14px;font:13px var(--sans);min-width:170px;opacity:0;transition:opacity .08s;box-shadow:0 0 0 1px #ECE4DC,0 10px 30px rgb(60 30 10 / .12);z-index:2}
+.chart .axis,.lc .axis{fill:var(--text-3);font:11.5px var(--sans)}
+.chart .grid,.lc .grid{stroke:#EFEFF1;stroke-width:1;stroke-dasharray:3 4}
+.chart .col:hover .hit{fill:rgb(0 0 0 / .03)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border-radius:10px;padding:10px 12px;font:12.5px var(--sans);min-width:170px;opacity:0;transition:opacity .08s;box-shadow:0 0 0 1px var(--line),0 10px 30px rgb(0 0 0 / .1);z-index:2}
 .tip .row{display:flex;justify-content:space-between;gap:16px;color:var(--text-2)}.tip .row b{color:var(--text);font-weight:600}
-.tip .t{color:var(--text);font-weight:700;margin-bottom:6px}
+.tip .t{color:var(--text);font-weight:600;margin-bottom:6px}
 table{width:100%;border-collapse:collapse}
-th{font-weight:600;font-size:12px;color:var(--text-2);text-align:left;padding:11px 10px;text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
-th:first-child{border-radius:11px 0 0 11px}th:last-child{border-radius:0 11px 11px 0}
-td{padding:12px 10px;border-bottom:1px solid var(--line-3);vertical-align:middle}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{font-weight:700}
-td.muted{color:var(--text-2);font-size:13.5px}
+th{font-weight:500;font-size:12px;color:var(--text-2);text-align:left;padding:9px 10px;background:var(--sunk);border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line-3);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{font-weight:600}
+td.muted{color:var(--text-2);font-size:13px}
+tr.click{cursor:pointer}tr.click:hover td{background:#FCFCFD}
 .botname{display:flex;align-items:center;gap:10px;font-weight:600}
-.vendor{color:var(--text-2);font-size:13.5px;font-weight:500}
-.badge{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--sans);padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
-.path{text-decoration:none;font-family:var(--mono);font-size:13.5px;display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vendor{color:var(--text-2);font-size:12.5px;font-weight:400}
+.badge{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--sans);padding:3px 8px;border-radius:999px;background:#F4F4F5;color:#3F3F46;white-space:nowrap}
+.badge.good{background:var(--good-bg);color:var(--good)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.path{text-decoration:none;font-family:var(--mono);font-size:12.5px;display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .path:hover{color:var(--accent)}
 .bar{height:6px;border-radius:99px;background:var(--brand);margin-top:7px}
-.empty{color:var(--text-2);font-size:14px;padding:22px 0;text-align:center}
-.empty code,.code{font-family:var(--mono);font-size:13px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:var(--text)}
-.preview-form{display:flex;gap:10px;flex-wrap:wrap}
-.field{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--sunk);border:1px solid var(--line-2);border-radius:12px;padding:0 14px;font-size:15px;min-width:0;min-height:46px}
-.field .pre{color:var(--text-3);font-family:var(--mono);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
-.field input{all:unset;flex:1;padding:11px 0;color:var(--text);min-width:0}
+.meter{height:8px;border-radius:99px;background:#F1F1F3;overflow:hidden;min-width:60px}.meter b{display:block;height:8px;border-radius:99px;background:var(--brand)}
+.empty{color:var(--text-2);font-size:13.5px;padding:22px 0;text-align:center}
+.empty code,.code{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--text)}
+.preview-form{display:flex;gap:8px;flex-wrap:wrap}
+.field{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font-size:14px;min-width:0;min-height:40px}
+.field .pre{color:var(--text-3);font-family:var(--mono);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.field input{all:unset;flex:1;padding:9px 0;color:var(--text);min-width:0}
 .field input::placeholder{color:var(--text-3)}
-.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);font:600 15px var(--sans);min-height:46px;padding:0 18px;border-radius:12px;white-space:nowrap}
-.btn:hover{background:#A8380A}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--text);color:#fff;font:500 13.5px var(--sans);min-height:38px;padding:0 14px;border-radius:10px;white-space:nowrap;box-shadow:inset 0 1px 0 rgb(255 255 255 / .15)}
+.btn:hover{background:#000}
 .btn.dark{background:var(--text)}.btn.dark:hover{background:#000}
-.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line-2);font-weight:600;min-height:40px;padding:0 14px;font-size:14px}
+.btn.brand{background:var(--brand)}.btn.brand:hover{background:#E04415}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:500;min-height:38px;padding:0 12px;font-size:13.5px}
 .btn.ghost:hover{background:var(--sunk)}
-.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;margin-top:16px}
-.pane{border-radius:16px;overflow:hidden;background:var(--surface-2);padding:5px;display:flex;flex-direction:column;min-width:0}
-.pane .bar2{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 10px;font-size:14px;color:var(--text-2);gap:8px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px;margin-top:14px}
+.pane{border-radius:12px;overflow:hidden;background:var(--surface-2);padding:5px;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line)}
+.pane .bar2{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 10px;font-size:13px;color:var(--text-2);gap:8px;flex-wrap:wrap}
 .pane .bar2 b{color:var(--text);font-weight:600}
-.pane iframe{border:1px solid var(--line);border-radius:12px;width:100%;height:460px;background:#fff}
-.pane pre{margin:0;padding:18px 20px;height:460px;overflow:auto;font:13px/1.75 var(--mono);color:#EFE6DD;background:#1C1A19;border-radius:12px;white-space:pre-wrap;word-break:break-word}
-.savings{font-weight:700;color:var(--good)}
+.pane iframe{border:1px solid var(--line);border-radius:9px;width:100%;height:460px;background:#fff}
+.pane pre{margin:0;padding:16px 18px;height:460px;overflow:auto;font:12.5px/1.75 var(--mono);color:#E4E4E7;background:#18181B;border-radius:9px;white-space:pre-wrap;word-break:break-word}
+.savings{font-weight:600;color:var(--good)}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:0 24px}
-.checks li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line-3)}
-.ic{width:28px;height:28px;border-radius:9px;display:inline-grid;place-items:center;font:800 13px var(--sans);flex:none}
-.ic.ok{background:var(--good-bg);color:var(--good)}.ic.bad{background:var(--warn-bg);color:var(--warn)}.ic.na{background:#F1EBE5;color:var(--text-2)}
-.checks .k{font-weight:600}.checks .v{color:var(--text-2);font:13px var(--mono);word-break:break-all}
-.vis-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.vis-rate{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--sunk)}
-.vis-rate .label{font-size:14px;font-weight:600}
-.vis-rate .num{font:700 28px/1.1 var(--sans);letter-spacing:-.03em;margin-top:6px}
-.vis-rate .sub{font-size:13px;color:var(--text-2);margin-top:4px}
-.vcell{display:inline-block;font:700 13px var(--sans);white-space:nowrap;padding:4px 9px;border-radius:8px;background:#F1EBE5;color:var(--text-2)}
-.vcell.yes{background:var(--good-bg);color:var(--good)}.vcell.tone-positive{background:transparent;padding:0;color:var(--good);font-weight:600;white-space:normal}.vcell.tone-neutral{background:transparent;padding:0;color:var(--text-2);font-weight:600;white-space:normal}.vcell.tone-negative{background:transparent;padding:0;color:var(--bad);font-weight:600;white-space:normal}.vcell.no{background:transparent;padding:0;font-weight:500;color:var(--text-2)}.vcell.err{background:var(--bad-bg);color:var(--bad)}
-.vq{max-width:420px;font-weight:600}
-#vis-table td,#vis-table th,#vis-sov td,#vis-sov th{padding-right:14px;vertical-align:top}
-#vis-sov th small{display:block;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-3)}
-.vq details summary{cursor:pointer;color:var(--text-2);font-size:13px;margin-top:4px;font-weight:500}
-.vq details p{font-size:13.5px;color:var(--text-2);margin:6px 0 0;line-height:1.55;font-weight:500}
-.icon-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--text);font:600 14px var(--sans);min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);white-space:nowrap}
+.checks li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-3)}
+.ic{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;font:700 12px var(--sans);flex:none}
+.ic.ok{background:var(--good-bg);color:var(--good)}.ic.bad{background:var(--warn-bg);color:var(--warn)}.ic.na{background:#F4F4F5;color:var(--text-2)}
+.checks .k{font-weight:600}.checks .v{color:var(--text-2);font:12.5px var(--mono);word-break:break-all}
+.vis-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px}
+.vis-rate{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.vis-rate .label{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.vis-rate .num{font:600 26px/1.1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.vis-rate .sub{font-size:12px;color:var(--text-2)}
+.etile{flex:none;width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}.etile.name{width:auto;padding:0 6px;font:600 10.5px var(--sans);color:var(--text-2)}
+.vcell{display:inline-block;font:600 12px var(--sans);white-space:nowrap;padding:3px 8px;border-radius:7px;background:#F4F4F5;color:var(--text-2)}
+.vcell.yes{background:var(--good-bg);color:var(--good)}.vcell.cite{background:var(--tint);color:var(--accent)}.vcell.tone-positive{background:transparent;padding:0;color:var(--good);font-weight:500;white-space:normal}.vcell.tone-neutral{background:transparent;padding:0;color:var(--text-2);font-weight:500;white-space:normal}.vcell.tone-negative{background:transparent;padding:0;color:var(--bad);font-weight:500;white-space:normal}.vcell.no{background:transparent;padding:0;font-weight:400;color:var(--text-3)}.vcell.err{background:var(--bad-bg);color:var(--bad)}
+.vq{max-width:440px;font-weight:500}
+.vq .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+#vis-table td,#vis-table th,#vis-sov td,#vis-sov th{padding-right:12px}#vis-sov td:first-child,#vis-table td:first-child{min-width:120px}
+#vis-sov th small{display:block;font-weight:400;color:var(--text-3)}
+.icon-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--text);font:500 13.5px var(--sans);min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);white-space:nowrap;box-shadow:var(--shadow)}
 .icon-btn:hover{background:var(--sunk)}
 .icon-btn.dark{background:var(--text);color:#fff;border-color:var(--text)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;font-size:14px;color:var(--text-2)}
-.chip{display:inline-flex;align-items:center;font:600 13.5px var(--sans);border-radius:999px;padding:6px 12px;color:var(--text);background:var(--surface-2);border:1px solid transparent}
-.note{color:var(--text-2);font-size:14px;margin:0;line-height:1.55}
-.vis-sub{font-size:16px;font-weight:700;margin:26px 0 10px;color:var(--text)}
+.icon-btn.sm{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:13px;color:var(--text-2)}
+.chip{display:inline-flex;align-items:center;white-space:nowrap;font:500 12.5px var(--sans);border-radius:999px;padding:4px 10px;color:#3F3F46;background:#F4F4F5;border:1px solid transparent}
+.note{color:var(--text-2);font-size:13px;margin:0;line-height:1.55}
+.vis-sub{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--text)}
 .chip.you{background:var(--tint);color:var(--accent)}
 button.chip{cursor:pointer}
 button.chip:hover{border-color:var(--line-2)}
-.trend{margin:-4px 0 16px}.trend svg{width:100%;height:auto;max-height:150px;display:block}
-.brief{white-space:pre-wrap;font:13px/1.55 var(--mono);max-height:420px;overflow:auto;margin:8px 0 0;background:var(--surface-2);padding:14px;border-radius:12px}
+.lc{position:relative}.lc svg{width:100%;height:220px;display:block;overflow:visible}
+.brief{white-space:pre-wrap;font:12.5px/1.55 var(--mono);max-height:420px;overflow:auto;margin:8px 0 0;background:var(--surface-2);padding:14px;border-radius:10px;border:1px solid var(--line)}
 [hidden],[data-tab][hidden]{display:none!important}
-details.menu{position:relative;display:inline-block}details.menu>summary{list-style:none;cursor:pointer}details.menu>summary::-webkit-details-marker{display:none}
-details.menu[open]>div{position:absolute;right:0;z-index:5;background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line-2),0 12px 30px rgb(60 30 10 / .14);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:200px}
-details.menu[open]>div .icon-btn{border:0;justify-content:flex-start;width:100%}
-.recs{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:13.5px;color:var(--text-2)}.recs ol{margin:6px 0 0;padding-left:18px}.recs li{margin:4px 0}
+.recs{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:13px;color:var(--text-2);border:1px solid var(--line)}.recs ol{margin:6px 0 0;padding-left:18px}.recs li{margin:4px 0}
 .facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px 14px;margin-top:14px}
-.fl{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:var(--text-2)}
-.fl input,.fl textarea,.fl select{font:500 15px var(--sans);color:var(--text);background:var(--sunk);border:1px solid var(--line-2);border-radius:11px;padding:11px 12px}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--text-2)}
+.fl input,.fl textarea,.fl select{font:400 14px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:9px 11px}
 .chip.off{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
 .chip button{all:unset;cursor:pointer;margin-left:8px;color:var(--text-3)}
 .gaps{list-style:none;margin:0;padding:0}
-.gaps li{padding:12px 0;border-bottom:1px solid var(--line-3);font-size:14.5px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.gaps .d{font-weight:600}.gaps .m{color:var(--text-2);font-size:13.5px}
-#av-sources{display:flex;flex-direction:column;gap:12px;align-items:stretch}.srcrow{width:100%}.srchead{display:flex;justify-content:space-between;font-weight:600;font-size:14.5px}.srcrow .bar{height:8px}
-.sugg li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-3);font-size:14.5px}
+.gaps li{padding:11px 0;border-bottom:1px solid var(--line-3);font-size:13.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gaps li:last-child{border-bottom:0}
+.gaps .d{font-weight:600}.gaps .m{color:var(--text-2);font-size:12.5px}
+#av-sources{display:flex;flex-direction:column;gap:12px;align-items:stretch}.srcrow{width:100%}.srchead{display:flex;justify-content:space-between;font-weight:500;font-size:13.5px}.srcrow .bar{height:8px}
+.sugg li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-3);font-size:13.5px}
 #next-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
-#next-list li{flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-#next-list li.done{background:#F6FAF7;border-color:#DDEEE3}
-#next-list li .icon-btn{margin-left:0!important;background:var(--accent);color:#fff;border-color:var(--accent)}
-.progress{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-2);font-weight:600}
-.progress i{display:block;width:120px;height:8px;border-radius:99px;background:#F1EBE5;overflow:hidden}.progress i b{display:block;height:8px;background:var(--brand);border-radius:99px}
+#next-list li{flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+#next-list li.done{background:#F7FCF9;border-color:#DCF2E4}
+#next-list li .icon-btn{margin-left:0!important;background:var(--text);color:#fff;border-color:var(--text)}
+.progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text-2);font-weight:500}
+.progress i{display:block;width:120px;height:6px;border-radius:99px;background:#F1F1F3;overflow:hidden}.progress i b{display:block;height:6px;background:var(--brand);border-radius:99px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .field{flex:0 1 280px;min-height:36px}
+.h2h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.h2h{grid-template-columns:minmax(0,1fr)}}
+.h2h .col{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.h2h .col h3{margin:0 0 4px;font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.h2h .col p{margin:0;font-size:13px;color:#3F3F46;padding:6px 0;border-top:1px solid var(--line-3)}
+.mixrow{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);max-width:100vw;overflow:hidden;background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0 / .08);z-index:20;display:flex;flex-direction:column}
+.drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.drawer .dh h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.drawer .db{padding:16px 20px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:16px;min-width:0}.drawer .db>*{min-width:0;max-width:100%}.drawer .dh>*{min-width:0}.drawer .dh h2{overflow-wrap:anywhere}
+.drawer .ans{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.drawer .ans p{margin:0;font-size:13.5px;line-height:1.6;color:#27272A;overflow-wrap:anywhere}
+.drawer .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}.drawer .src{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.drawer .src a{max-width:100%;overflow-wrap:anywhere;word-break:break-all;font:12px var(--mono);color:var(--text-2);text-decoration:none;background:#F4F4F5;border-radius:6px;padding:2px 6px}
+.scrim{position:fixed;inset:0;background:rgb(17 17 19 / .18);z-index:19}
+.hist{display:flex;flex-direction:column}.hist div{display:flex;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line-3)}
 .wrap[style*="max-width"]{margin:0 auto;padding-top:28px}
 /* account app */
+.authsplit{min-height:100vh;display:flex;flex-wrap:wrap;background-color:#F3EFEA;background-image:radial-gradient(rgb(22 19 15 / .09) 1px,transparent 1.2px);background-size:22px 22px;color:#16130F}
+.authsplit .brand{font-size:21px;font-style:italic;font-weight:800;letter-spacing:-.04em}.authsplit .logo{width:30px;height:30px}
+.authform{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;padding:28px 40px}
+.authbody{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 0}
+.authinner{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px;background:#fff;border-radius:10px;padding:32px;box-shadow:0 1px 2px rgb(40 20 5 / .05),0 6px 18px -6px rgb(40 20 5 / .1)}
+.authinner h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em}.authinner p{margin:0;color:#6E665F;line-height:1.55}
+.authinner label.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.authinner input[type=email]{font:400 15px var(--sans);height:46px;padding:0 12px;border-radius:8px;border:1px solid #DCD4CB;background:#F6F3EF;color:#16130F}
+.authinner .btn{min-height:48px;font-size:15px;border-radius:8px;background:#16130F}
+.authinner .btn.ghost{background:#F3EFEA;border:0;box-shadow:none;color:#16130F;font-weight:600}
+.p6{flex:1 1 560px;min-width:0;position:relative;overflow:hidden;margin:12px;border-radius:14px;isolation:isolate;font-family:Inter,sans-serif;color:#fff;
+background:radial-gradient(85% 65% at 10% 0%,#FFA860 0%,rgba(255,168,96,0) 60%),radial-gradient(70% 55% at 100% 100%,#FF9A52 0%,rgba(255,154,82,0) 58%),radial-gradient(110% 70% at 40% 115%,#B92A08 0%,rgba(185,42,8,0) 62%),linear-gradient(165deg,#F9702F 0%,#F4521D 45%,#DB3B11 100%);
+box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 120px rgb(120 20 0 / .28)}
+.p6::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(118deg,rgb(255 255 255 / .16) 0%,rgb(255 255 255 / 0) 34%)}
+.p6::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.2;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .1 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.p6-mono{font:500 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.p6-pj{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;letter-spacing:-.045em;word-spacing:.06em;margin:0}
+.p6-top{position:relative;z-index:3;display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid rgb(255 255 255 / .4)}
+.p6s{padding:34px 44px 38px;display:flex;flex-direction:column}
+.p6s h2{position:relative;z-index:2;font-size:92px;line-height:.94;margin-top:30px;text-shadow:0 2px 0 rgb(150 35 0 / .25),0 22px 34px rgb(110 18 0 / .28)}
+.p6s h2 em{display:block;margin-top:.1em;font-style:italic;color:#16130F;text-shadow:0 1px 0 rgb(255 255 255 / .18),0 22px 34px rgb(110 18 0 / .22)}
+.p6s .p6-cap{position:relative;z-index:2;margin:22px 0 0;line-height:1.7;opacity:.95}
+.p6s .p6-hero{position:absolute;right:-70px;bottom:34px;z-index:4;transform:rotate(-5deg);filter:drop-shadow(0 6px 6px rgb(90 15 0 / .35)) drop-shadow(0 44px 44px rgb(80 12 0 / .5))}
+.p6s .p6-floor{position:absolute;right:-30px;bottom:6px;width:600px;height:84px;z-index:3;background:radial-gradient(closest-side,rgb(70 10 0 / .6),rgb(70 10 0 / 0));filter:blur(8px)}
+.p6s .p6-near{position:absolute;left:-190px;bottom:-230px;z-index:6;transform:rotate(22deg);filter:blur(11px) drop-shadow(0 30px 40px rgb(80 12 0 / .4));opacity:.96}
+.p6s .p6-far{position:absolute;right:70px;top:150px;z-index:1;transform:rotate(14deg);filter:blur(4px);opacity:.55}
+.p6>*{position:relative}
+.p6s .p6-far,.p6s .p6-floor,.p6s .p6-hero,.p6s .p6-near{position:absolute}
+@media (prefers-reduced-motion:no-preference){.p6s .p6-hero{animation:p6bob 7s ease-in-out infinite}@keyframes p6bob{50%{translate:0 -8px}}}
+@media (max-width:1100px){.p6s h2{font-size:72px}}
+@media (max-width:900px){.p6{order:-1;flex-basis:100%;margin:0;border-radius:0 0 22px 22px;min-height:250px}.p6s{padding:22px 22px 24px}.p6s h2{font-size:38px;margin-top:18px;max-width:62%}.p6s .p6-cap,.p6s .p6-far,.p6s .p6-near,.p6s .p6-floor{display:none}.p6s .p6-hero{right:-34px;bottom:-14px}.p6s .p6-hero svg{width:230px;height:auto}.authform{padding:20px}.authsplit .authform>a.brand{display:none}}
 .center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:48px 16px}
 .center .brand{font-size:26px}.center .logo{width:36px;height:36px}
 .authcard{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 40px rgb(60 30 10 / .06);padding:32px;display:flex;flex-direction:column;gap:18px}
@@ -234,13 +299,14 @@ details.menu[open]>div .icon-btn{border:0;justify-content:flex-start;width:100%}
 .dnsrec{border:1px solid var(--line);border-radius:16px;overflow:hidden}.dnsrec td,.dnsrec th{padding:12px 16px}
 .watch{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#FFF8F3;border:1px solid #FBD9C6}
 .watch.ok{background:#F6FAF7;border-color:#DDEEE3}
+.adds{margin-top:14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.addrow{display:flex;gap:12px;align-items:center}.addrow .note{margin:2px 0 0}
 .cfbox{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 footer{color:var(--text-3);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:4px}
 .sr{position:absolute;display:block;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-@media (max-width:820px){.side{max-width:none;padding:16px}.tabs{flex-direction:row;flex-wrap:wrap}.tabs button{height:40px}.side .more{display:none}.shell{padding:0 8px 8px}.topbar,.wrap{padding-left:16px;padding-right:16px}.card{padding:18px}}
+@media (max-width:820px){.side{max-width:none;flex-basis:100%;min-width:0;width:100%;padding:12px 12px 8px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.tabs{flex-direction:row;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;margin:0 -12px;padding:0 12px}.tabs .grp{flex-direction:row;gap:4px}.tabs .gl{display:none}.tabs button{flex:none;height:34px;border:1px solid var(--line);background:var(--surface)}.side .more{display:none}.site-pill{display:none}.topbar,.wrap{padding-left:12px;padding-right:12px}.card{padding:16px}.drawer .dh,.drawer .db{padding-left:16px;padding-right:16px}}
 `;
 
-export const SCRIPT = String.raw`
+export const SCRIPT = `const LOGOS = ${JSON.stringify(LOGOS)}, ENGINE_LOGO = ${JSON.stringify(ENGINE_LOGO)}, VENDOR_LOGO = ${JSON.stringify(VENDOR_LOGO)};\n` + String.raw`
 const $ = (s, el = document) => el.querySelector(s);
 const CATS = [["on-demand","Answering now"],["search","Search index"],["training","Training"],["other","Tools (.md)"]];
 const nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
@@ -252,6 +318,10 @@ const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag)
   for (const c of kids) if (c != null) e.append(c); return e; };
 const svg = (tag, attrs = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+// the site's own favicon in the header (same origin), globe until it loads
+{ const sf = document.getElementById("site-fav"); if (sf) { const im = new Image(16, 16); im.alt = ""; im.style.cssText = "width:16px;height:16px;object-fit:contain"; im.addEventListener("load", () => { sf.replaceChildren(im); sf.style.background = "var(--surface)"; }); im.src = "/favicon.ico"; } }
+/** a vendor's real mark (Simple Icons) in its brand colour; null when we have none */
+const mark = (key, size = 14) => { const L = key && LOGOS[key]; if (!L) return null; const s = svg("svg", { viewBox: "0 0 24 24", width: String(size), height: String(size), "aria-hidden": "true", fill: L.hex }); s.append(svg("path", { d: L.d })); return s; };
 async function api(p) { const r = await fetch("/_twinpage/api/" + p, { credentials: "same-origin" });
   if (r.status === 401) { location.reload(); throw new Error("auth"); } return r.json(); }
 
@@ -318,7 +388,7 @@ function renderBots(rows) {
   const tb = $("#bots tbody"); tb.replaceChildren();
   if (!rows.length) { tb.append(el("tr", {}, el("td", { class: "empty", colspan: "4", text: "No bots yet." }))); return; }
   for (const r of rows) tb.append(el("tr", {},
-    el("td", {}, el("div", { class: "botname" }, el("i", { class: "sw", style: "background:var(--s-" + r.category + ")" }), el("span", {}, r.bot, el("div", { class: "vendor", text: r.vendor })))),
+    el("td", {}, el("div", { class: "botname" }, mark(VENDOR_LOGO[r.vendor], 16) || el("i", { class: "sw", style: "background:var(--s-" + r.category + ")" }), el("span", {}, r.bot, el("div", { class: "vendor", text: r.vendor + (r.verified || r.unverified ? " · " + r.verified + " verified" + (r.unverified ? ", " + r.unverified + " not from " + r.vendor + "'s IPs" : "") : "") })))),
     el("td", {}, el("span", { class: "badge", text: catLabel[r.category] || r.category })),
     el("td", { class: "n", text: fmt(r.visits) }),
     el("td", { class: "n muted", text: ago(r.last) })));
@@ -389,125 +459,239 @@ async function apiSend(p, method, body) {
   if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
   return d;
 }
+const ENG = { chatgpt: ["#10A37F", "C"], claude: ["#D97757", "A"], perplexity: ["#1F8A99", "P"], gemini: ["#4285F4", "G"], google: ["#3F3F46", "O"], ai_mode: ["#52525B", "M"], grok: ["#18181B", "X"], deepseek: ["#4D6BFE", "D"] };
+const etile = (id, label) => { const m = mark(ENGINE_LOGO[id], 13); return m ? el("span", { class: "etile", title: label || id, role: "img", "aria-label": label || id }, m) : el("span", { class: "etile name", title: label || id, text: label || id }); };
+let VIS = null, visShow = "all", trendMetric = "named";
 function visCell(r) {
-  if (!r) return el("span", { class: "vcell no", text: "not checked" });
+  if (!r) return el("span", { class: "vcell no", text: "–" });
   if (r.error) return el("span", { class: "vcell err", text: "error", title: r.error });
-  if (r.model === "no-ai-overview") return el("span", { class: "vcell no", text: "no AI Overview shown" });
-  const s = r.sentiment || {};
-  const tone = (k) => s[k] ? " (" + s[k].s + ")" : "";
-  const also = r.competitorsNamed && r.competitorsNamed.length ? el("div", { class: "vcell no", text: "also: " + r.competitorsNamed.map((n) => n + tone(n)).join(", ") }) : "";
-  const youTone = s.You ? el("div", { class: "vcell tone-" + s.You.s, text: s.You.s + ": " + s.You.why }) : "";
-  const wrong = r.wrongFacts && r.wrongFacts.length ? el("div", { class: "vcell tone-negative", title: r.wrongFacts.map((w) => "Says: " + w.claim + " · Actually: " + w.correct).join("\n"), text: "⚠ " + r.wrongFacts.length + " wrong fact" + (r.wrongFacts.length > 1 ? "s" : "") }) : "";
-  const main = r.cited ? el("span", { class: "vcell yes", text: "★ cited" + (r.position ? " #" + r.position : "") + (r.mentioned ? " · named" : "") })
-    : r.mentioned ? el("span", { class: "vcell yes", text: "● named" })
-    : el("span", { class: "vcell no", text: "— not mentioned" });
-  return el("div", {}, main, youTone, wrong, also);
+  if (r.model === "no-ai-overview") return el("span", { class: "vcell no", text: "no overview" });
+  const s = r.sentiment && r.sentiment.You;
+  const cell = r.cited ? el("span", { class: "vcell cite", text: "Cited" + (r.position ? " #" + r.position : "") })
+    : r.mentioned ? el("span", { class: "vcell yes", text: "Named" })
+    : el("span", { class: "vcell no", text: "Not named" });
+  const box = el("div", {}, cell);
+  if (s) box.append(el("div", { class: "vcell tone-" + s.s, text: s.s }));
+  if (r.wrongFacts && r.wrongFacts.length) box.append(el("div", { class: "vcell tone-negative", text: "⚠ " + r.wrongFacts.length + " wrong" }));
+  return box;
 }
 const pct = (x) => x == null ? "–" : x + "%";
+const namedAny = (p) => Object.values(p.results).some((r) => r && !r.error && (r.mentioned || r.cited));
 function toneCell(t) {
   if (!t || !(t.positive + t.neutral + t.negative)) return el("td", { class: "vcell no", text: "–" });
   const parts = [["positive", "tone-positive"], ["neutral", "tone-neutral"], ["negative", "tone-negative"]].filter(([k]) => t[k]).map(([k, c]) => el("span", { class: "vcell " + c, text: t[k] + " " + k + " " }));
   return el("td", { title: t.examples.map((x) => x.engine + ": " + x.why).join("\n") }, ...parts);
 }
 async function renderTrend() {
-  const box = $("#vis-trend"); box.replaceChildren();
+  const box = $("#vis-trend"); box.replaceChildren(); const lg = $("#vt-legend"); lg.replaceChildren();
   let t; try { t = await api("visibility/trend?range=90d"); } catch { return; }
-  if (t.length < 2) { box.append(el("p", { class: "note", text: "Trend appears after two weeks of checks." })); return; }
-  const W = 600, H = 120, P = 24, xs = (i) => P + (i * (W - 2 * P)) / (t.length - 1), ys = (v) => H - P - ((v ?? 0) * (H - 2 * P)) / 100;
-  const s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Weekly share of AI answers that name or cite you" });
-  for (const [k, color] of [["named", "var(--accent)"], ["cited", "#5aa7ff"]]) {
-    s.append(svg("polyline", { fill: "none", stroke: color, "stroke-width": "2", points: t.map((w, i) => xs(i) + "," + ys(w.all ? w.all[k] : 0)).join(" ") }));
+  if (t.length < 2) { box.append(el("p", { class: "empty", text: "The trend appears after two weeks of checks." })); return; }
+  const keys = ["all", ...((VIS && VIS.engines) || []).map((e) => e.id)].filter((k) => t.some((w) => w[k]));
+  const label = (k) => k === "all" ? "All AI" : ((VIS.engines.find((e) => e.id === k) || {}).label || k);
+  const color = (k) => k === "all" ? "#F4521D" : (ENG[k] || ["#A1A1AA"])[0];
+  const W = Math.max(320, box.clientWidth || 700), H = 220, L = 34, B = 22, T = 8, xs = (i) => L + (i * (W - L - 8)) / (t.length - 1), ys = (v) => T + (H - B - T) * (1 - (v ?? 0) / 100);
+  const s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Weekly share of AI answers that " + (trendMetric === "named" ? "name" : "cite") + " you, by assistant" });
+  for (const v of [0, 25, 50, 75, 100]) { s.append(svg("line", { class: "grid", x1: L, x2: W, y1: ys(v), y2: ys(v) })); const tx = svg("text", { class: "axis", x: L - 8, y: ys(v) + 4, "text-anchor": "end" }); tx.textContent = v + "%"; s.append(tx); }
+  for (const k of keys.slice().reverse()) {
+    const pts = t.map((w, i) => w[k] && w[k][trendMetric] != null ? xs(i) + "," + ys(w[k][trendMetric]) : null).filter(Boolean);
+    if (pts.length < 2) continue;
+    s.append(svg("polyline", { fill: "none", stroke: color(k), "stroke-width": k === "all" ? "2.5" : "1.6", "stroke-linejoin": "round", "stroke-linecap": "round", opacity: k === "all" ? "1" : ".75", points: pts.join(" ") }));
   }
-  t.forEach((w, i) => { const tx = svg("text", { x: xs(i), y: H - 6, "text-anchor": "middle", "font-size": "10", fill: "var(--text-3)" }); tx.textContent = w.week.slice(5); s.append(tx); });
-  box.append(el("div", { class: "vcell no", text: "Weekly: named (green) and cited (blue), % of all AI answers" }), s);
+  t.forEach((w, i) => { if (i % Math.ceil(t.length / 8) && i !== t.length - 1) return; const tx = svg("text", { class: "axis", x: xs(i), y: H - 4, "text-anchor": "middle" }); tx.textContent = w.week.slice(5); s.append(tx); });
+  box.append(s);
+  for (const k of keys) { const last = [...t].reverse().find((w) => w[k] && w[k][trendMetric] != null); lg.append(el("span", {}, el("i", { class: "sw", style: "background:" + color(k) }), label(k) + (last ? " " + last[k][trendMetric] + "%" : ""))); }
 }
-async function loadVisibility() {
-  let v; try { v = await api("visibility"); } catch { return; }
-  const msg = $("#vis-msg"); msg.textContent = "";
-  const rates = $("#vis-rates"); rates.replaceChildren();
-  if (!v.configured) {
-    msg.textContent = v.offReason || "No AI engine is connected yet. Add DATAFORSEO_LOGIN + DATAFORSEO_PASSWORD (or ANTHROPIC_API_KEY, OPENAI_API_KEY, PERPLEXITY_API_KEY) to this Worker's secrets to start checking.";
-  }
-  { let m = 0, n = 0; for (const r of v.rates) if (r.mentionRate != null && r.checked) { m += r.mentionRate * r.checked / 100; n += r.checked; }
-    const km = $("#k-mention"); if (km) { km.textContent = n ? Math.round((m / n) * 100) + "%" : "–"; $("#k-mention-sub").textContent = n ? "Named in " + Math.round(m) + " of " + n + " AI answers" : v.prompts.length ? "First checks run within the hour" : "Add questions to start checking"; } }
-  for (const r of v.rates) rates.append(el("div", { class: "vis-rate" },
-    el("div", { class: "label", text: r.label }),
-    el("div", { class: "num", text: r.mentionRate == null ? "–" : r.mentionRate + "%" }),
-    el("div", { class: "sub", text: (r.citeRate == null ? "–" : r.citeRate + "%") + " cited · " + (r.shown != null ? r.shown + " of " + r.checked + " searches had one" : r.checked + " answers") })));
-  const head = $("#vis-table thead tr"); head.replaceChildren(el("th", { text: "Question" }), ...v.engines.map((e) => el("th", { text: e.label })), el("th"));
+document.querySelectorAll("#vt-metric button").forEach((b) => b.addEventListener("click", () => { trendMetric = b.dataset.m; document.querySelectorAll("#vt-metric button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderTrend(); }));
+document.querySelectorAll("#vis-show button").forEach((b) => b.addEventListener("click", () => { visShow = b.dataset.s; document.querySelectorAll("#vis-show button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderVisTable(); }));
+$("#vis-filter").addEventListener("input", () => renderVisTable());
+function renderVisTable() {
+  const v = VIS; if (!v) return;
+  const head = $("#vis-table thead tr"); head.replaceChildren(el("th", { text: "Question" }), el("th", { class: "n", text: "AI searches/mo" }), ...v.engines.map((e) => el("th", {}, el("span", { style: "display:inline-flex;gap:6px;align-items:center" }, etile(e.id, e.label), e.label))));
   const tb = $("#vis-table tbody"); tb.replaceChildren();
-  if (!v.prompts.length) tb.append(el("tr", {}, el("td", { class: "empty", colspan: String(v.engines.length + 2), text: "No questions yet. Add the questions your customers ask an AI assistant." })));
-  for (const p of v.prompts) {
-    const q = el("td", { class: "vq" }, el("div", { text: p.prompt }));
-    if (p.persona || p.city) q.append(el("div", { class: "vcell no", text: [p.persona ? "as " + p.persona : "", p.city ? "in " + p.city : ""].filter(Boolean).join(" · ") }));
-    if (p.keyword && p.volume != null) q.append(el("div", { class: "vcell no", title: "Monthly AI searches for \u201c" + p.keyword + "\u201d (DataForSEO, " + "US)", text: "~" + p.volume + " AI searches/mo · \u201c" + p.keyword + "\u201d" }));
-    const hist = el("details", {}, el("summary", { text: "history" }));
-    hist.addEventListener("toggle", async () => {
-      if (!hist.open || hist.dataset.loaded) return; hist.dataset.loaded = "1";
-      try { for (const h of await api("visibility/history?prompt_id=" + p.id)) hist.append(el("p", {}, el("b", { text: new Date(h.ts).toISOString().slice(0, 10) + " " + h.engine + ": " }), h.error ? "error" : (h.cited ? "cited" : h.mentioned ? "named" : "not mentioned") + (h.sentiment ? " (" + h.sentiment.s + ")" : ""))); } catch {}
-    });
-    q.append(hist);
-    const answers = Object.entries(p.results).filter(([, r]) => r && r.excerpt);
-    if (answers.length) {
-      const det = el("details", {}, el("summary", { text: "answers" }));
-      for (const [eng, r] of answers) det.append(el("p", {}, el("b", { text: eng + ": " }), r.excerpt));
-      q.append(det);
-    }
-    const win = el("button", { class: "icon-btn", type: "button", text: "How to win", title: "Concrete steps from what the AI answers say and cite" });
-    win.dataset.k = "win";
-    win.addEventListener("click", async () => {
-      win.textContent = "…";
-      const box = el("div", { class: "recs" });
-      try {
-        const r = await apiSend("visibility/recommend", "POST", { prompt_id: p.id });
-        box.append(el("p", { text: r.summary }));
-        const ol = el("ol"); for (const a of r.actions) ol.append(el("li", {}, el("b", { text: a.action }), " ", el("span", { class: "m", text: a.why }))); box.append(ol);
-      } catch (e) { box.append(el("p", { class: "m", text: e.message })); }
-      q.append(box); win.textContent = "How to win";
-    });
-    const brief = el("button", { class: "icon-btn", type: "button", text: "Brief", title: "Draft a page brief to win this question" });
-    brief.addEventListener("click", async () => {
-      brief.textContent = "…";
-      const box = el("div", { class: "recs" });
-      try {
-        const r = await apiSend("visibility/brief", "POST", { prompt_id: p.id });
-        const pre = el("pre", { class: "brief", text: r.markdown });
-        const cp = el("button", { class: "icon-btn", type: "button", text: "Copy" }); cp.addEventListener("click", () => navigator.clipboard?.writeText(r.markdown));
-        box.append(el("p", { class: "m", text: "AI draft: check every claim before publishing (fill in your fact sheet for more accurate briefs)." }), cp, pre);
-      } catch (e) { box.append(el("p", { class: "m", text: e.message })); }
-      q.append(box); brief.textContent = "Brief";
-    });
-    const run = el("button", { class: "icon-btn", type: "button", text: "Check now" });
-    run.addEventListener("click", async () => { run.textContent = "…"; try { await apiSend("visibility/run", "POST", { prompt_id: p.id }); } catch (e) { msg.textContent = e.message; } loadVisibility(); });
-    const del = el("button", { class: "icon-btn", type: "button", text: "Stop tracking", "aria-label": "Stop tracking" });
-    del.addEventListener("click", async () => { try { await apiSend("visibility/prompts/" + p.id, "DELETE"); } catch (e) { msg.textContent = e.message; } loadVisibility(); });
-    tb.append(el("tr", {}, q, ...v.engines.map((e) => el("td", {}, visCell(p.results[e.id]))), el("td", { class: "n" }, (() => { const m = el("details", { class: "menu" }, el("summary", { class: "icon-btn", text: "⋯", "aria-label": "Actions" }), el("div", {}, run, win, brief, del)); return m; })())));
+  const q = ($("#vis-filter").value || "").toLowerCase();
+  const rows = v.prompts.filter((p) => (!q || p.prompt.toLowerCase().includes(q)) && (visShow === "all" || (visShow === "named") === namedAny(p)));
+  $("#vis-count").textContent = v.prompts.length + " question" + (v.prompts.length === 1 ? "" : "s") + " · re-checked weekly";
+  if (!v.prompts.length) tb.append(el("tr", {}, el("td", { class: "empty", colspan: String(v.engines.length + 2), text: "No questions yet. Add the questions your customers ask an AI assistant, or let us suggest some from your site." })));
+  else if (!rows.length) tb.append(el("tr", {}, el("td", { class: "empty", colspan: String(v.engines.length + 2), text: "No questions match." })));
+  for (const p of rows) {
+    const qd = el("td", { class: "vq" }, el("div", { text: p.prompt }));
+    const meta = el("div", { class: "meta" });
+    if (p.persona) meta.append(el("span", { class: "chip", text: "as " + p.persona }));
+    if (p.city) meta.append(el("span", { class: "chip", text: "in " + p.city }));
+    const wrong = Object.values(p.results).reduce((a, r) => a + (r && r.wrongFacts ? r.wrongFacts.length : 0), 0);
+    if (wrong) meta.append(el("span", { class: "badge bad", text: "⚠ " + wrong + " wrong fact" + (wrong > 1 ? "s" : "") }));
+    if (meta.childNodes.length) qd.append(meta);
+    const tr = el("tr", { class: "click", tabindex: "0", "aria-label": "Open " + p.prompt }, qd, el("td", { class: "n", title: p.keyword ? "“" + p.keyword + "”, monthly AI searches (DataForSEO)" : "", text: p.volume != null ? fmt(p.volume) : "–" }), ...v.engines.map((e) => el("td", {}, visCell(p.results[e.id]))));
+    tr.addEventListener("click", () => openQuestion(p.id));
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter") openQuestion(p.id); });
+    tb.append(tr);
   }
-  // competitors
+}
+let qdFrom = null;
+function closeQuestion() { $("#qd").hidden = true; $("#qd-scrim").hidden = true; if (qdFrom && qdFrom.isConnected) qdFrom.focus(); qdFrom = null; }
+$("#qd-close").addEventListener("click", closeQuestion); $("#qd-scrim").addEventListener("click", closeQuestion);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#qd").hidden) closeQuestion(); });
+function openQuestion(id) {
+  qdFrom = document.activeElement;
+  const v = VIS, p = v && v.prompts.find((x) => x.id === id); if (!p) return;
+  $("#qd-title").textContent = p.prompt;
+  const meta = $("#qd-meta"); meta.replaceChildren();
+  if (p.volume != null) meta.append(el("span", { class: "chip", text: "~" + fmt(p.volume) + " AI searches/mo" }));
+  if (p.persona) meta.append(el("span", { class: "chip", text: "as " + p.persona })); if (p.city) meta.append(el("span", { class: "chip", text: "in " + p.city }));
+  const body = $("#qd-body"); body.replaceChildren();
+  const acts = el("div", { class: "preview-form" });
+  const msg = el("p", { class: "note", role: "status" });
+  const out = el("div");
+  const run = el("button", { class: "btn", type: "button", text: "Check now" });
+  run.addEventListener("click", async () => { run.textContent = "Checking…"; run.disabled = true; try { await apiSend("visibility/run", "POST", { prompt_id: p.id }); await loadVisibility(); openQuestion(id); } catch (e) { msg.textContent = e.message; run.textContent = "Check now"; run.disabled = false; } });
+  const win = el("button", { class: "btn ghost", type: "button", text: "How to win" });
+  win.addEventListener("click", async () => { win.textContent = "Thinking…"; const box = el("div", { class: "recs" });
+    try { const r = await apiSend("visibility/recommend", "POST", { prompt_id: p.id }); box.append(el("p", { text: r.summary })); const ol = el("ol"); for (const a of r.actions) ol.append(el("li", {}, el("b", { text: a.action }), " ", el("span", { text: a.why }))); box.append(ol); }
+    catch (e) { box.append(el("p", { text: e.message })); } out.replaceChildren(box); win.textContent = "How to win"; });
+  const brief = el("button", { class: "btn ghost", type: "button", text: "Content brief" });
+  brief.addEventListener("click", async () => { brief.textContent = "Drafting…"; const box = el("div", { class: "recs" });
+    try { const r = await apiSend("visibility/brief", "POST", { prompt_id: p.id }); const pre = el("pre", { class: "brief", text: r.markdown }); const cp = el("button", { class: "icon-btn sm", type: "button", text: "Copy" }); cp.addEventListener("click", () => navigator.clipboard?.writeText(r.markdown));
+      box.append(el("p", { text: "AI draft: check every claim before publishing (fill in your fact sheet for more accurate briefs)." }), cp, pre); }
+    catch (e) { box.append(el("p", { text: e.message })); } out.replaceChildren(box); brief.textContent = "Content brief"; });
+  const del = el("button", { class: "btn ghost", type: "button", text: "Stop tracking" });
+  del.addEventListener("click", async () => { if (!confirm("Stop tracking this question?")) return; try { await apiSend("visibility/prompts/" + p.id, "DELETE"); closeQuestion(); loadVisibility(); } catch (e) { msg.textContent = e.message; } });
+  acts.append(run, win, brief, del);
+  body.append(acts, msg, out, el("h3", { class: "vis-sub", text: "Latest answers" }));
+  for (const e of v.engines) {
+    const r = p.results[e.id];
+    const card = el("div", { class: "ans" }, el("div", { style: "display:flex;align-items:center;gap:8px;justify-content:space-between" }, el("span", { style: "display:flex;gap:8px;align-items:center;font-weight:600" }, etile(e.id, e.label), e.label), visCell(r)));
+    if (r && r.excerpt) card.append(el("p", { text: r.excerpt }));
+    else if (!r) card.append(el("p", { class: "note", text: "Not checked yet." }));
+    if (r && r.competitorsNamed && r.competitorsNamed.length) card.append(el("div", { class: "chips", style: "margin:0" }, "Also named:", ...r.competitorsNamed.map((n) => el("span", { class: "chip", text: n }))));
+    if (r && r.sentiment && r.sentiment.You && r.sentiment.You.why) card.append(el("p", { class: "note", text: "Tone: " + r.sentiment.You.s + " — " + r.sentiment.You.why }));
+    if (r && r.wrongFacts) for (const w of r.wrongFacts) card.append(el("p", { class: "note", style: "color:var(--bad)", text: "Says: " + w.claim + " · Actually: " + w.correct }));
+    if (r && r.sources && r.sources.length) card.append(el("div", { class: "src" }, ...r.sources.filter((u) => /^https?:\/\//.test(u)).map((u) => el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48) }))));
+    if (r && r.ts) card.append(el("span", { class: "vendor", text: "Checked " + ago(r.ts) }));
+    body.append(card);
+  }
+  const hist = el("div", { class: "hist" }, el("p", { class: "note", text: "Loading history…" }));
+  body.append(el("h3", { class: "vis-sub", text: "History" }), hist);
+  api("visibility/history?prompt_id=" + p.id).then((h) => {
+    hist.replaceChildren();
+    if (!h.length) hist.append(el("p", { class: "note", text: "No history yet." }));
+    for (const x of h.slice(0, 30)) { const lab = (v.engines.find((e) => e.id === x.engine) || {}).label || ({ chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", google: "Google AI Overviews", ai_mode: "Google AI Mode", grok: "Grok", deepseek: "DeepSeek" })[x.engine] || x.engine;
+      hist.append(el("div", {}, el("span", { class: "vendor", style: "width:84px", text: new Date(x.ts).toISOString().slice(0, 10) }), etile(x.engine, lab), el("span", { style: "flex:1", text: lab }),
+        el("span", { class: "vcell " + (x.error ? "err" : x.cited ? "cite" : x.mentioned ? "yes" : "no"), text: x.error ? "error" : x.cited ? "Cited" + (x.position ? " #" + x.position : "") : x.mentioned ? "Named" : "Not named" }))); }
+  }).catch(() => hist.replaceChildren(el("p", { class: "note", text: "Couldn't load history." })));
+  $("#qd").hidden = false; $("#qd-scrim").hidden = false; $("#qd-close").focus();
+}
+function renderOverviewEngines(v) {
+  const box = $("#ov-engines"); box.replaceChildren();
+  if (!v.engines.length) { box.append(el("p", { class: "note", text: v.offReason || "No AI engine is connected yet." })); return; }
+  for (const r of v.rates) box.append(el("div", { class: "mixrow", style: "grid-template-columns:120px minmax(0,1fr) 44px" },
+    el("span", { style: "display:flex;gap:8px;align-items:center" }, etile(r.id, r.label), r.label),
+    el("span", { class: "meter" }, el("b", { style: "width:" + (r.mentionRate || 0) + "%;background:" + (ENG[r.id] || ["#F4521D"])[0] })),
+    el("b", { class: "n", style: "text-align:right", text: pct(r.mentionRate) })));
+  if (!v.prompts.length) box.append(el("p", { class: "note", style: "margin-top:8px", text: "Track a few questions to see how often each AI names you." }));
+}
+function renderCompetitors(v) {
   const cl = $("#vis-comp-list"); cl.replaceChildren();
+  if (!v.competitors.length) cl.append(el("span", { text: "No competitors yet. Add 2–3 you lose deals to." }));
   for (const c of v.competitors) {
     const x = el("button", { type: "button", text: "×", "aria-label": "Remove " + c.name });
-    x.addEventListener("click", async () => { try { await apiSend("visibility/competitors/" + c.id, "DELETE"); } catch (e) { msg.textContent = e.message; } loadVisibility(); });
+    x.addEventListener("click", async () => { try { await apiSend("visibility/competitors/" + c.id, "DELETE"); } catch (e) { $("#vis-msg").textContent = e.message; } loadVisibility(); });
     cl.append(el("span", { class: "chip", text: c.name + (c.domain ? " (" + c.domain + ")" : "") }, x));
   }
-  // share of voice
-  const sh = $("#vis-sov thead tr"); sh.replaceChildren(el("th", { text: "Brand" }), ...v.engines.map((e) => el("th", {}, e.label, el("small", { text: "named / cited" }))), el("th", { text: "Tone when named" }));
+  const sh = $("#vis-sov thead tr"); sh.replaceChildren(el("th", { text: "Brand" }), ...v.engines.map((e) => el("th", {}, el("span", { style: "display:inline-flex;gap:6px;align-items:center" }, etile(e.id, e.label), e.label), el("small", { text: "named / cited" }))), el("th", { text: "Tone when named" }));
   const sb = $("#vis-sov tbody"); sb.replaceChildren();
   if (v.competitors.length) for (const row of v.shareOfVoice) sb.append(el("tr", {},
     el("td", {}, el("span", { class: row.you ? "chip you" : "chip", text: row.name })),
     ...v.engines.map((e) => el("td", { class: "n", text: row[e.id] ? pct(row[e.id].named) + " / " + pct(row[e.id].cited) : "–" })),
     toneCell(row.tone)));
   else sb.append(el("tr", {}, el("td", { class: "empty", colspan: String(v.engines.length + 2), text: "Add competitors above to compare how often AI names them vs you." })));
-  // citation gaps
+  const pick = $("#h2h-pick"), cur = pick.value; pick.replaceChildren(...v.competitors.map((c) => el("option", { value: c.name, text: "You vs " + c.name })));
+  if (cur && v.competitors.some((c) => c.name === cur)) pick.value = cur;
+  renderH2H();
+}
+function renderH2H() {
+  const v = VIS, box = $("#h2h"); box.replaceChildren(); if (!v) return;
+  const name = $("#h2h-pick").value;
+  if (!name) { box.append(el("p", { class: "note", text: "Add a competitor to see which questions they win." })); return; }
+  const cols = { them: [], both: [], you: [] };
+  for (const p of v.prompts) {
+    const rs = Object.values(p.results).filter((r) => r && !r.error);
+    if (!rs.length) continue;
+    const you = rs.some((r) => r.mentioned || r.cited), them = rs.some((r) => (r.competitorsNamed || []).includes(name));
+    if (you && them) cols.both.push(p); else if (them) cols.them.push(p); else if (you) cols.you.push(p);
+  }
+  for (const [k, t] of [["them", name + " wins"], ["both", "Both named"], ["you", "Only you"]]) {
+    const c = el("div", { class: "col" }, el("h3", {}, el("span", { text: t }), el("span", { class: "vendor", text: String(cols[k].length) })));
+    if (!cols[k].length) c.append(el("p", { class: "note", style: "border:0", text: "None." }));
+    for (const p of cols[k].slice(0, 8)) { const a = el("p", { style: "cursor:pointer", text: p.prompt }); a.addEventListener("click", () => openQuestion(p.id)); c.append(a); }
+    box.append(c);
+  }
+}
+$("#h2h-pick").addEventListener("change", renderH2H);
+function renderSources(v) {
+  const mix = $("#src-mix"); mix.replaceChildren();
+  const total = (v.sourceMix || []).reduce((a, m) => a + m.citations, 0);
+  $("#src-total").textContent = total ? fmt(total) + " citations in the latest answers" : "";
+  if (!total) mix.append(el("p", { class: "note", text: "Run your questions to see which kinds of sites AI cites." }));
+  const top = Math.max(1, ...(v.sourceMix || []).map((m) => m.citations));
+  for (const m of v.sourceMix || []) mix.append(el("div", { class: "mixrow" }, el("span", { text: m.label }), el("span", { class: "meter" }, el("b", { style: "width:" + Math.max(3, (m.citations / top) * 100) + "%;background:" + (m.kind === "you" ? "#16A34A" : m.kind === "competitor" ? "#3F3F46" : "#F4521D") })), el("b", { class: "n", style: "text-align:right", text: Math.round((m.citations / total) * 100) + "%" })));
+  const tb = $("#src-table tbody"); tb.replaceChildren();
+  const label = (id) => (v.engines.find((e) => e.id === id) || {}).label || id;
+  if (!(v.citedDomains || []).length) tb.append(el("tr", {}, el("td", { class: "empty", colspan: "5", text: "No citations yet." })));
+  for (const d of v.citedDomains || []) tb.append(el("tr", {},
+    el("td", {}, el("span", { class: "d", style: "font-weight:600", text: d.domain })),
+    el("td", {}, el("span", { class: "badge" + (d.you ? " good" : d.kind === "competitor" ? " bad" : ""), text: d.kindLabel })),
+    el("td", { class: "n", text: fmt(d.citations) }), el("td", { class: "n", text: fmt(d.questions) }),
+    el("td", {}, el("span", { style: "display:inline-flex;gap:4px" }, ...d.engines.map((id) => etile(id, label(id)))))));
   const g = $("#vis-gaps"); g.replaceChildren();
   if (!v.citationGaps.length) g.append(el("li", { class: "m", text: "No gaps yet. Run your questions to see which sites AI cites instead of you." }));
-  for (const [gi, x] of v.citationGaps.entries()) g.append(el("li", gi >= 5 ? { "data-more": "1", hidden: "" } : {},
+  for (const x of v.citationGaps) g.append(el("li", {},
     el("span", { class: "d", text: x.domain }),
-    el("span", { class: "chip", text: x.kindLabel || (x.competitor ? "Competitor" : "Article") }),
-    el("span", { class: "m", text: "cited for " + x.questions + " question" + (x.questions === 1 ? "" : "s") + " · " + x.engines.join(", ") }),
-    /^https?:\/\//.test(x.example || "") ? el("a", { class: "m", href: x.example, target: "_blank", rel: "noopener noreferrer", text: x.example.replace(/^https?:\/\/(www\.)?/, "") }) : "",
-    x.action ? el("div", { class: "m", style: "flex-basis:100%;color:var(--text-2)", text: "→ " + x.action }) : ""));
-  if (v.citationGaps.length > 5) { const more = el("li", {}, (() => { const b = el("button", { class: "icon-btn", type: "button", text: "Show all " + v.citationGaps.length }); b.addEventListener("click", () => { g.querySelectorAll("[data-more]").forEach((x) => x.hidden = false); more.remove(); }); return b; })()); g.append(more); }
+    el("span", { class: "badge" + (x.competitor ? " bad" : ""), text: x.kindLabel || (x.competitor ? "Competitor" : "Article") }),
+    el("span", { class: "m", text: "cited for " + x.questions + " question" + (x.questions === 1 ? "" : "s") + " · " + x.engines.map(label).join(", ") }),
+    /^https?:\/\//.test(x.example || "") ? el("a", { class: "m", href: x.example, target: "_blank", rel: "noopener noreferrer", text: x.example.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60) }) : "",
+    x.action ? el("div", { class: "m", style: "flex-basis:100%;color:#3F3F46", text: "→ " + x.action }) : ""));
+}
+function renderPerception(v) {
+  const you = v.shareOfVoice.find((r) => r.you) || { tone: { positive: 0, neutral: 0, negative: 0, examples: [] } };
+  const t = you.tone, n = t.positive + t.neutral + t.negative;
+  const wrong = []; for (const p of v.prompts) for (const [eid, r] of Object.entries(p.results)) for (const w of (r && r.wrongFacts) || []) wrong.push({ ...w, engine: (v.engines.find((e) => e.id === eid) || {}).label || eid, prompt: p.prompt });
+  const k = $("#pc-kpis"); k.replaceChildren(
+    el("div", { class: "card kpi" }, el("div", { class: "label", text: "Tone score" }), el("div", { class: "num", text: n ? String(Math.round(((t.positive + t.neutral * 0.5) / n) * 100)) : "–" }), el("div", { class: "sub", text: n ? "0–100, across " + n + " answers that name you" : "Appears once AI names you" })),
+    el("div", { class: "card kpi" }, el("div", { class: "label", text: "Positive" }), el("div", { class: "num", style: "color:var(--good)", text: String(t.positive) }), el("div", { class: "sub", text: "answers" })),
+    el("div", { class: "card kpi" }, el("div", { class: "label", text: "Negative" }), el("div", { class: "num", style: "color:" + (t.negative ? "var(--bad)" : "inherit"), text: String(t.negative) }), el("div", { class: "sub", text: "answers" })),
+    el("div", { class: "card kpi" }, el("div", { class: "label", text: "Wrong facts" }), el("div", { class: "num", style: "color:" + (wrong.length ? "var(--bad)" : "inherit"), text: String(wrong.length) }), el("div", { class: "sub", text: "in the latest answers" })));
+  const badge = $("#n-wrong"); if (badge) { badge.hidden = !wrong.length; badge.textContent = String(wrong.length); }
+  const q = $("#pc-quotes"); q.replaceChildren();
+  const ex = []; for (const p of v.prompts) for (const [eid, r] of Object.entries(p.results)) if (r && r.sentiment && r.sentiment.You && r.sentiment.You.why) ex.push({ s: r.sentiment.You.s, why: r.sentiment.You.why, engine: (v.engines.find((e) => e.id === eid) || {}).label || eid, prompt: p.prompt });
+  if (!ex.length) q.append(el("li", { class: "m", text: "Once AI names you, how it describes you shows up here." }));
+  for (const x of ex.slice(0, 10)) q.append(el("li", {}, el("span", { class: "badge " + (x.s === "positive" ? "good" : x.s === "negative" ? "bad" : ""), text: x.s }), el("span", { style: "flex:1;min-width:200px", text: x.why }), el("span", { class: "m", text: x.engine + " · " + x.prompt })));
+  const b = $("#pc-brands"); b.replaceChildren();
+  for (const row of v.shareOfVoice) { const tt = row.tone, nn = tt.positive + tt.neutral + tt.negative;
+    b.append(el("div", { class: "mixrow" }, el("span", { class: row.you ? "chip you" : "chip", style: "justify-self:start", text: row.name }),
+      el("span", { class: "meter", style: "display:flex" }, ...(nn ? [["positive", "#16A34A"], ["neutral", "#D4D4D8"], ["negative", "#B42318"]].map(([kk, c]) => el("b", { style: "border-radius:0;width:" + (tt[kk] / nn) * 100 + "%;background:" + c })) : [])),
+      el("b", { class: "n", style: "text-align:right", text: nn ? String(Math.round(((tt.positive + tt.neutral * 0.5) / nn) * 100)) : "–" }))); }
+  if (v.shareOfVoice.length < 2) b.append(el("p", { class: "note", style: "margin-top:8px", text: "Add competitors to compare tone." }));
+  const w = $("#pc-wrong"); w.replaceChildren();
+  if (!wrong.length) w.append(el("li", { class: "m", text: "Nothing wrong in the latest answers. Keep your fact sheet up to date so we can keep checking." }));
+  for (const x of wrong) w.append(el("li", {}, el("span", { class: "badge bad", text: "Wrong" }), el("span", { class: "d", text: x.claim }), el("span", { class: "m", text: "Actually: " + x.correct }), el("span", { class: "m", style: "flex-basis:100%", text: x.engine + " · " + x.prompt })));
+}
+async function loadVisibility() {
+  let v; try { v = await api("visibility"); } catch { return; }
+  VIS = v;
+  const msg = $("#vis-msg"); msg.textContent = "";
+  if (!v.configured) msg.textContent = v.offReason || "No AI engine is connected yet. Add DATAFORSEO_LOGIN + DATAFORSEO_PASSWORD (or ANTHROPIC_API_KEY, OPENAI_API_KEY, PERPLEXITY_API_KEY) to this Worker's secrets to start checking.";
+  { let m = 0, n = 0; for (const r of v.rates) if (r.mentionRate != null && r.checked) { m += r.mentionRate * r.checked / 100; n += r.checked; }
+    const km = $("#k-mention"); if (km) { km.textContent = n ? Math.round((m / n) * 100) + "%" : "–"; $("#k-mention-sub").textContent = n ? "Named in " + Math.round(m) + " of " + n + " AI answers" : v.prompts.length ? "First checks run within the hour" : "Add questions to start checking"; } }
+  const rates = $("#vis-rates"); rates.replaceChildren();
+  for (const r of v.rates) rates.append(el("div", { class: "vis-rate" },
+    el("div", { class: "label" }, etile(r.id, r.label), r.label),
+    el("div", { class: "num", text: r.mentionRate == null ? "–" : r.mentionRate + "%" }),
+    el("div", { class: "sub", text: "named · " + (r.citeRate == null ? "–" : r.citeRate + "%") + " cited · " + (r.shown != null ? r.shown + " of " + r.checked + " had an overview" : r.checked + " answers") }),
+    // answers vary run to run: the range over recent runs is the honest number
+    r.range && r.range.named ? el("div", { class: "sub", title: "95% range from " + r.range.answers + " answers in the last " + r.range.days + " days. AI answers change from run to run, so read trends, not single answers.", text: "Range " + r.range.named.lo + "–" + r.range.named.hi + "% named · " + r.range.answers + " answers, " + r.range.days + " days" }) : "",
+    r.model ? el("div", { class: "sub", style: "font-family:var(--mono);font-size:11px", title: "Answers come from the provider's API with web search, which can differ from what people see in the app.", text: "API · " + r.model }) : ""));
+  if (v.rates.length) rates.append(el("p", { class: "note", style: "grid-column:1/-1;margin:0", text: "Checked through each provider's API with web search, once a week per question. API answers can differ from the logged-in app, and every run differs a little, so the ranges matter more than any single answer." }));
+  renderVisTable(); renderOverviewEngines(v); renderCompetitors(v); renderSources(v); renderPerception(v);
 }
 $("#vis-comp-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const n = $("#vis-comp").value.trim(); if (!n) return;
@@ -544,6 +728,9 @@ function renderAiVisits(v, s) {
   for (const s of v.bySource) src.append(el("div", { class: "srcrow" }, el("div", { class: "srchead" }, el("span", { text: s.source }), el("b", { text: fmt(s.visits) })), el("div", { class: "bar", style: "width:" + Math.max(3, (s.visits / top) * 100) + "%" })));
 }
 function renderLoop(rows) {
+  const t2 = $("#loop2 tbody"); if (t2) { t2.replaceChildren(); const cited = rows.filter((r) => r.botReads || r.cited);
+    if (!cited.length) t2.append(el("tr", {}, el("td", { class: "empty", colspan: "4", text: "No pages read or cited yet." })));
+    for (const r of cited.slice(0, 10)) t2.append(el("tr", {}, el("td", {}, el("span", { class: "path", title: r.path, text: r.path })), el("td", { class: "n", text: r.botReads ? fmt(r.botReads) : "–" }), el("td", { class: "n", title: r.citedBy.join(", "), text: r.cited ? fmt(r.cited) : "–" }), el("td", { class: "n", text: r.aiVisits ? fmt(r.aiVisits) : "–" }))); }
   const tb = $("#loop tbody"); tb.replaceChildren();
   if (!rows.length) { tb.append(el("tr", {}, el("td", { class: "empty", colspan: "4", text: "No data yet: bot reads, citations and AI visits will line up here page by page." }))); return; }
   for (const r of rows.slice(0, 15)) tb.append(el("tr", {},
@@ -606,14 +793,23 @@ function showTab(t) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.go === t)));
   try { history.replaceState(null, "", "#" + t); } catch {}
   if (t === "overview") setTimeout(load, 0);
+  if (t === "vis" && VIS) setTimeout(renderTrend, 0);
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.go)));
+document.addEventListener("click", (e) => { const j = e.target.closest && e.target.closest("[data-jump]"); if (j) { e.preventDefault(); showTab(j.dataset.jump); } });
+const csvCell = (s) => { s = String(s).replace(/\s+/g, " ").trim(); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : "") + s.replace(/"/g, '""') + '"' : s; };
+document.querySelectorAll("[data-csv]").forEach((b) => b.addEventListener("click", () => {
+  const t = document.getElementById(b.dataset.csv); if (!t) return;
+  const lines = [...t.querySelectorAll("tr")].filter((tr) => !tr.querySelector("td.empty")).map((tr) => [...tr.children].map((c) => csvCell(c.textContent)).join(","));
+  const a = el("a", { href: URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })), download: location.hostname + "-" + b.dataset.csv + "-" + new Date().toISOString().slice(0, 10) + ".csv" });
+  document.body.append(a); a.click(); a.remove();
+}));
 async function renderNext() {
   const [v, f, s, st] = await Promise.all([api("visibility").catch(() => null), api("facts").catch(() => null), api("settings").catch(() => null), api("setup").catch(() => null)]);
   const items = [
     [!!(st && st.lastBot && st.lastBot.ts), "AI bots are reading your site", "Waiting for the first AI bot. If you just connected, this usually happens within a day.", "bots"],
     [!!(v && v.prompts.length), "Track the questions your customers ask AI", "Add or accept a few suggested questions.", "vis"],
-    [!!(v && v.competitors.length), "Add 2–3 competitors", "See how often AI names them instead of you.", "vis"],
+    [!!(v && v.competitors.length), "Add 2–3 competitors", "See how often AI names them instead of you.", "competitors"],
     [!!(f && f.facts), "Confirm your fact sheet", "AI answers get checked against it, and your pages get matching structured data.", "fix"],
     [!!(s && (s.emailReports || s.webhook)), "Get the weekly email or Slack alerts", "So you hear when AI starts or stops recommending you.", "fix"],
   ];
@@ -631,7 +827,7 @@ async function renderReadiness() {
   const ul = $("#rd-checks"); ul.replaceChildren();
   let g; try { g = await api("readiness"); } catch (e) { $("#rd-score").textContent = "couldn't check"; const kr = $("#k-ready-sub"); if (kr) kr.textContent = "Couldn't check your homepage"; return; }
   $("#rd-score").textContent = g.score + "/100 · grade " + g.grade;
-  { const kg = $("#k-grade"); if (kg && g.grade) { kg.textContent = g.grade; $("#k-score").textContent = g.score + " / 100"; const bad = g.checks.filter((c) => !c.ok).length; $("#k-ready-sub").textContent = bad ? bad + (bad === 1 ? " fix" : " fixes") + " in the Fix tab" : "Nothing to fix"; } }
+  { const kg = $("#k-grade"); if (kg && g.grade) { kg.textContent = g.grade; $("#k-score").textContent = g.score + " / 100"; const bad = g.checks.filter((c) => !c.ok).length; $("#k-ready-sub").textContent = bad ? bad + (bad === 1 ? " fix" : " fixes") + " in Site fixes" : "Nothing to fix"; const nf = $("#n-fix"); if (nf) { nf.hidden = !bad; nf.textContent = String(bad); } } }
   for (const c of g.checks) ul.append(el("li", {},
     el("span", { class: "ic " + (c.ok ? "ok" : "bad"), text: c.ok ? "✓" : "!" }),
     el("span", { class: "d", text: c.label }),
@@ -641,8 +837,7 @@ async function renderAccess() {
   let s; try { s = await api("settings"); } catch { return; }
   const blocked = new Set(s.blockedBots);
   $("#ac-note").textContent = (s.robotsSignals ? "robots.txt declares how AI may use your content (Content-Signal). " : "") +
-    (s.canToggle ? "Click a bot to block or allow it. Search engines are never blocked." : "Set BLOCK_BOTS in wrangler.toml to block bots.") +
-    " In-browser agents (WebMCP, Chrome experimental): " + (s.webmcp ? "on." : "off.");
+    (s.canToggle ? "Click a bot to block or allow it. Search engines are never blocked." : "Set BLOCK_BOTS in wrangler.toml to block bots.");
   $("#pf-market") && ($("#pf-market").textContent = "market: " + s.market.country);
   const mk = el(s.canToggle ? "select" : "span", { class: "chip", "aria-label": "Market", title: "Country/language for Google AI Overviews, AI Mode, search volume and the Business Profile check" });
   if (s.canToggle) {
@@ -659,11 +854,23 @@ async function renderAccess() {
     hook.addEventListener("submit", async (e) => { e.preventDefault(); try { await apiSend("settings", "POST", { webhook: hin.value.trim() }); await apiSend("settings/test-webhook", "POST", {}); $("#ac-note").append(el("div", { text: "Webhook saved; a test message was sent." })); } catch (err) { $("#ac-note").append(el("div", { text: err.message })); } });
   } else { hin.disabled = true; if (!s.webhook) hin.placeholder = "Set ALERT_WEBHOOK in wrangler.toml for Slack/Teams/Zapier alerts"; }
   $("#ac-note").append(hook);
-  if (s.canToggle) {
-    const w = el("button", { class: "icon-btn", type: "button", text: s.webmcp ? "Turn WebMCP off" : "Turn WebMCP on", style: "margin-left:8px" });
-    w.addEventListener("click", async () => { try { await apiSend("settings", "POST", { webmcp: !s.webmcp }); } catch {} renderAccess(); });
-    $("#ac-note").append(w);
-  }
+  // What Twinpage adds to the site: everything is off until the owner turns it on
+  const adds = el("div", { class: "adds" }, el("b", { text: "What Twinpage adds to your site" }), el("p", { class: "note", text: "Off unless you turn it on. People and search engines always get your normal pages." }));
+  const sw = (label, help, key, on, value) => {
+    const row = el("div", { class: "addrow" }, el("div", { style: "flex:1;min-width:0" }, el("div", { text: label }), el("div", { class: "note", text: help })));
+    const b = el(s.canToggle ? "button" : "span", { class: "chip" + (on ? " you" : ""), type: "button", role: s.canToggle ? "switch" : null, "aria-checked": String(!!on), "aria-label": label, text: on ? "On" : "Off" });
+    if (!s.canToggle) b.removeAttribute("role");
+    if (s.canToggle) b.addEventListener("click", async () => { try { await apiSend("settings", "POST", { [key]: value !== undefined ? value : !on }); } catch (e) { $("#ac-note").textContent = e.message; } renderAccess(); });
+    row.append(b); adds.append(row);
+  };
+  sw("AI copy for AI crawlers", s.twinMode === "crawlers" ? "AI crawlers get the clean markdown copy of each page. Tools that ask for markdown always get it." : "Only tools that ask for markdown get the clean copy (recommended). AI crawlers get your normal page, rendered first if it needs JavaScript.", "twinMode", s.twinMode === "crawlers", s.twinMode === "crawlers" ? "request" : "crawlers");
+  sw("Structured data (JSON-LD)", "Adds business facts as JSON-LD to pages that have none. Search engines see this too.", "schema", s.schema);
+  sw("AI-use line in robots.txt (Content Signals)", "States in robots.txt whether AI may use your content for search, answers and training.", "robotsSignals", s.robotsSignals);
+  sw("Licence file for AI (RSL)", "Publishes /.well-known/rsl-license.xml with your AI usage terms.", "rsl", s.rsl);
+  sw("Endpoint for AI assistants (MCP)", "Lets assistants like Claude ask about your business and send you enquiries.", "agentEndpoint", s.agentEndpoint);
+  if (s.agentEndpoint) sw("In-browser agents (WebMCP, experimental)", "Adds a small script so agents running in Chrome can use the same tools.", "webmcp", s.webmcp);
+  if (!s.canToggle) adds.append(el("p", { class: "note", text: "Self-hosted: set TWIN_MODE, SCHEMA, ROBOTS_SIGNALS, RSL, AGENT_ENDPOINT and WEBMCP in wrangler.toml." }));
+  $("#ac-note").append(adds);
   const box = $("#ac-bots"); box.replaceChildren();
   for (const b of s.bots) {
     const on = !blocked.has(b.name);
@@ -705,18 +912,18 @@ $("#share").addEventListener("click", async () => {
 });
 async function load() {
   $("#pdf").href = "/_twinpage/api/report?range=" + range;
-  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === range)));
+  document.querySelectorAll(".topbar .seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === range)));
   const [s, d, b, p, av, lp] = await Promise.all([api("summary?range=" + range), api("daily?range=" + range), api("bots?range=" + range), api("pages?range=" + range), api("ai-visits?range=" + range).catch(() => null), api("loop?range=" + range).catch(() => null)]);
   renderSummary(s); renderChart(d, s.visits === 0); renderBots(b); renderPages(p);
   if (av) renderAiVisits(av, s);
   if (lp) renderLoop(lp);
 }
-document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { range = b.dataset.r; try { localStorage.setItem("tp-range", range); } catch {} load(); }));
+document.querySelectorAll(".topbar .seg button").forEach((b) => b.addEventListener("click", () => { range = b.dataset.r; try { localStorage.setItem("tp-range", range); } catch {} load(); }));
 $("#pv-form").addEventListener("submit", (e) => { e.preventDefault(); preview(); });
 $("#pv-copy").addEventListener("click", () => navigator.clipboard?.writeText($("#pv-md").textContent));
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(load, 150); });
 $("#go-view").addEventListener("click", () => { showTab("bots"); setTimeout(() => { $("#view").scrollIntoView({ behavior: "smooth" }); $("#pv-path").focus(); }, 0); });
-showTab((location.hash || "#overview").slice(1)); renderNext(); load(); renderSetup(); loadVisibility(); renderTrend(); renderReadiness(); renderAccess(); renderFacts(); renderLeads(); setInterval(load, 60000);
+showTab((location.hash || "#overview").slice(1)); renderNext(); load(); renderSetup(); loadVisibility().then(renderTrend); renderReadiness(); renderAccess(); renderFacts(); renderLeads(); setInterval(load, 60000);
 `;
 
 export function page(title: string, nonce: string, body: string, script = ""): string {
@@ -735,19 +942,23 @@ export function dashboardHtml(host: string, nonce: string, version: string, whit
   const footer = whiteLabel
     ? `<footer><span>${esc(host)} · AI visibility</span><span>No IP addresses stored · search engines always get your normal site</span></footer>`
     : `<footer><span>Twinpage v${esc(version)} · open-source core</span><span>No IP addresses stored · search engines always get your normal site</span></footer>`;
-  const tab = (go: string, label: string, k: keyof typeof ICONS) => `<button data-go="${go}" role="tab">${icon(k)}<span>${label}</span></button>`;
+  const tab = (go: string, label: string, k: keyof typeof ICONS, cnt = "") => `<button data-go="${go}" role="tab">${icon(k)}<span>${label}</span>${cnt ? `<span class="cnt" id="${cnt}" hidden></span>` : ""}</button>`;
+  const grp = (label: string, tabs: string) => `<div class="grp" role="presentation"><span class="gl">${label}</span>${tabs}</div>`;
   const title = (t: string, h: string, p: string) => `<div class="title" data-tab="${t}"><h1>${h}</h1><p>${p}</p></div>`;
+  const csv = (id: string) => `<button class="icon-btn sm" type="button" data-csv="${id}">${icon("download", 14)}Export CSV</button>`;
   return page(whiteLabel ? `AI visibility · ${host}` : `Twinpage · ${host}`, nonce, `
 <div class="app">
 <aside class="side">
   ${brand}
-  <div class="site-pill"><span class="fav">${icon("globe")}</span><span style="min-width:0"><b>${esc(host)}</b><small><span class="dot on"></span>Live</small></span></div>
+  <div class="site-pill"><span class="fav" id="site-fav">${icon("globe")}</span><span style="min-width:0"><b>${esc(host)}</b><small><span class="dot on"></span>Live</small></span></div>
   <nav class="tabs" role="tablist" aria-label="Dashboard sections">
-    ${tab("overview", "Overview", "overview")}${tab("vis", "AI visibility", "chat")}${tab("bots", "Bots &amp; pages", "bot")}${tab("fix", "Fix", "wrench")}${tab("grow", "Grow", "grow")}${tab("settings", "Settings", "sliders")}
+    ${grp("Monitor", tab("overview", "Overview", "overview") + tab("vis", "AI visibility", "chat") + tab("competitors", "Competitors", "users") + tab("sources", "Sources", "link") + tab("perception", "Perception", "smile", "n-wrong") + tab("bots", "Bots &amp; pages", "bot") + tab("traffic", "AI traffic", "trend"))}
+    ${grp("Act", tab("fix", "Site fixes", "wrench", "n-fix") + tab("grow", "Off-site", "sprout"))}
+    ${grp("Report", tab("settings", "Settings &amp; alerts", "sliders"))}
   </nav>
-  ${appNav ? `<div class="more"><a class="lnk" href="https://app.twinpage.dev/">${icon("sites")}All sites</a><a class="lnk" href="https://app.twinpage.dev/billing">${icon("card")}Billing</a><a class="lnk" href="mailto:hello@twinpage.dev">${icon("help")}Help</a></div>` : ""}
+  ${appNav ? `<div class="more"><a class="lnk" href="https://app.twinpage.dev/">${icon("sites")}All sites</a><a class="lnk" href="https://app.twinpage.dev/billing">${icon("card")}Billing</a><a class="lnk" href="https://app.twinpage.dev/account">${icon("lock")}Account</a><a class="lnk" href="mailto:hello@twinpage.dev">${icon("help")}Help</a></div>` : ""}
 </aside>
-<div class="shell"><div class="panel">
+<main class="shell"><div class="panel">
 <div class="topbar">
   <div class="live" id="live"><span class="dot"></span><span>loading…</span></div>
   <div class="right">
@@ -760,10 +971,14 @@ export function dashboardHtml(host: string, nonce: string, version: string, whit
 <div class="wrap">
 ${title("overview", "Overview", "Which AI bots read your site, and whether AI names you.")}
 ${title("vis", "AI visibility", "Do AI assistants name and cite you? Your questions are re-checked every week.")}
+${title("competitors", "Competitors", "Who AI names instead of you, question by question.")}
+${title("sources", "Sources", "The sites AI reads and cites when it answers your questions.")}
+${title("perception", "Perception", "How AI describes you, and what it gets wrong.")}
 ${title("bots", "Bots &amp; pages", "Which AI bots came, what they read, and what they got.")}
-${title("fix", "Fix", "Make your site easy for AI to read, quote and get right.")}
-${title("grow", "Grow", "Places to show up, content to write, and people who found you through AI.")}
-${title("settings", "Settings", esc(host))}
+${title("traffic", "AI traffic", "People who came from AI answers, and the pages that earned them.")}
+${title("fix", "Site fixes", "Make your site easy for AI to read, quote and get right.")}
+${title("grow", "Off-site", "Places to show up, pitches to send, and people who found you through AI.")}
+${title("settings", "Settings &amp; alerts", esc(host))}
 
 <section data-tab="overview" class="card" id="next">
   <div class="head"><h2>${hi("check")}What to do next</h2><span class="progress"><span id="next-progress"></span><i><b id="next-bar" style="width:0"></b></i></span></div>
@@ -772,43 +987,114 @@ ${title("settings", "Settings", esc(host))}
 
 <section data-tab="overview" class="kpis">
   <div class="card kpi"><div class="label">${hi("bot")}AI bot visits</div><div class="num"><span id="k-visits">–</span><span class="delta" id="k-delta"></span></div><div class="sub" id="k-prev">&nbsp;</div></div>
-  <div class="card kpi"><div class="label">${hi("chat", "ink")}AI mentions</div><div class="num"><span id="k-mention">–</span></div><div class="sub" id="k-mention-sub">Add questions to start checking</div></div>
-  <div class="card kpi"><div class="label">${hi("cursor")}Visits from AI</div><div class="num"><span id="k-fromai">–</span></div><div class="sub">People who clicked through from an AI answer</div></div>
-  <div class="card kpi"><div class="label">${hi("shield", "pink")}AI readiness</div><div class="num"><span id="k-grade">–</span><span class="delta" id="k-score"></span></div><div class="sub" id="k-ready-sub">Checking your homepage…</div></div>
+  <div class="card kpi"><div class="label">${hi("chat", "ink")}Named by AI</div><div class="num"><span id="k-mention">–</span></div><div class="sub" id="k-mention-sub">Add questions to start checking</div></div>
+  <div class="card kpi"><div class="label">${hi("cursor", "blue")}Visits from AI</div><div class="num"><span id="k-fromai">–</span></div><div class="sub">People who clicked through from an AI answer</div></div>
+  <div class="card kpi"><div class="label">${hi("shield", "good")}AI readiness</div><div class="num"><span id="k-grade">–</span><span class="delta" id="k-score"></span></div><div class="sub" id="k-ready-sub">Checking your homepage…</div></div>
 </section>
 
-<section data-tab="overview" class="card">
-  <div class="head"><h2>${hi("bars")}AI visits per day</h2>
+<section data-tab="overview" class="grid3">
+  <div class="card"><div class="head"><h2>${hi("bars")}AI visits per day</h2>
     <div class="legend"><span><i class="sw" style="background:var(--s-on-demand)"></i>Answering now</span><span><i class="sw" style="background:var(--s-search)"></i>Search index</span><span><i class="sw" style="background:var(--s-training)"></i>Training</span><span><i class="sw" style="background:var(--s-other)"></i>Tools (.md)</span></div>
   </div>
-  <div style="position:relative"><div class="chart" id="chart"></div><div class="tip" id="tip"></div></div>
+  <div style="position:relative"><div class="chart" id="chart"></div><div class="tip" id="tip"></div></div></div>
+  <div class="card"><div class="head"><h2>${hi("chat", "ink")}Named by each AI</h2><button class="icon-btn sm" type="button" data-jump="vis">Details</button></div>
+    <div id="ov-engines" class="gaps"></div></div>
+</section>
+
+<section data-tab="vis" class="vis-rates" id="vis-rates"></section>
+
+<section data-tab="vis" class="card">
+  <div class="head"><h2>${hi("trend")}Visibility over time</h2>
+    <div class="seg" role="group" aria-label="Metric" id="vt-metric"><button data-m="named" aria-pressed="true">Named</button><button data-m="cited" aria-pressed="false">Cited</button></div></div>
+  <div class="legend" id="vt-legend"></div>
+  <div class="lc" id="vis-trend"></div>
+</section>
+
+<section data-tab="vis" class="card" id="vis">
+  <div class="head"><h2>${hi("chat", "ink")}Questions you track</h2><span class="vendor" id="vis-count"></span></div>
+  <form class="preview-form" id="vis-form" style="margin-bottom:10px">
+    <label class="field"><input id="vis-q" placeholder="A question your customers ask AI, e.g. best Framer agency for startups" maxlength="300" aria-label="Question to track"></label>
+    <button class="btn" type="submit">Track question</button>
+    <button class="btn ghost" type="button" id="vis-suggest">Suggest from my site</button>
+  </form>
+  <div class="preview-form" style="margin:0 0 12px"><label class="field"><input id="vis-city" placeholder="Optional city, e.g. Austin, TX" maxlength="80" aria-label="City"></label><label class="field"><input id="vis-persona" placeholder="Optional persona, e.g. a startup founder" maxlength="80" aria-label="Persona"></label></div>
+  <ul class="gaps sugg" id="vis-sugg"></ul>
+  <p class="note" id="vis-msg" role="status"></p>
+  <div class="toolbar"><label class="field">${icon("eye", 14)}<input id="vis-filter" placeholder="Filter questions" aria-label="Filter questions"></label>
+    <div class="seg" role="group" aria-label="Show" id="vis-show"><button data-s="all" aria-pressed="true">All</button><button data-s="named" aria-pressed="false">Named</button><button data-s="missing" aria-pressed="false">Not named</button></div>
+    <span style="flex:1"></span>${csv("vis-table")}</div>
+  <div style="overflow-x:auto"><table id="vis-table"><thead><tr><th>Question</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Click a question for every answer, its sources, history and how to win it.</p>
+</section>
+
+<section data-tab="competitors" class="card">
+  <div class="head"><h2>${hi("users", "blue")}Competitors you track</h2><span class="vendor">AI answers are checked for these names and websites</span></div>
+  <form class="preview-form" id="vis-comp-form">
+    <label class="field"><input id="vis-comp" placeholder="Competitor name or website, e.g. acmestudio.com" maxlength="80" aria-label="Competitor"></label>
+    <button class="btn" type="submit">Add competitor</button>
+  </form>
+  <div class="chips" id="vis-comp-list"></div>
+  <div class="chips" id="vis-comp-sugg"></div>
+</section>
+<section data-tab="competitors" class="card">
+  <div class="head"><h2>${hi("trophy", "dark")}Share of voice</h2>${csv("vis-sov")}</div>
+  <div style="overflow-x:auto"><table id="vis-sov"><thead><tr><th>Brand</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section data-tab="competitors" class="card">
+  <div class="head"><h2>${hi("users")}Head to head</h2><select id="h2h-pick" class="chip" aria-label="Competitor to compare"></select></div>
+  <div class="h2h" id="h2h"></div>
+</section>
+
+<section data-tab="sources" class="grid2">
+  <div class="card"><div class="head"><h2>${hi("link")}Citations by source type</h2><span class="vendor" id="src-total"></span></div><div id="src-mix"></div></div>
+  <div class="card"><div class="head"><h2>${hi("page", "good")}Your pages, read → cited → visited</h2><span class="vendor">from your own logs</span></div>
+    <div style="overflow-x:auto"><table id="loop2"><thead><tr><th>Page</th><th class="n">AI reads</th><th class="n">Cited</th><th class="n">AI visits</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+<section data-tab="sources" class="card">
+  <div class="head"><h2>${hi("globe", "blue")}Sites AI cites for your questions</h2>${csv("src-table")}</div>
+  <div style="overflow-x:auto"><table id="src-table"><thead><tr><th>Site</th><th>Type</th><th class="n">Citations</th><th class="n">Questions</th><th>Engines</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section data-tab="sources" class="card">
+  <div class="head"><h2>${hi("trophy")}Citation gaps</h2><span class="vendor">Sites AI cites where you're not listed, with what to do</span></div>
+  <ul class="gaps" id="vis-gaps"></ul>
+</section>
+
+<section data-tab="perception" class="kpis" id="pc-kpis"></section>
+<section data-tab="perception" class="grid2">
+  <div class="card"><div class="head"><h2>${hi("smile", "good")}How AI describes you</h2></div><ul class="gaps" id="pc-quotes"></ul></div>
+  <div class="card"><div class="head"><h2>${hi("users", "ink")}Tone vs competitors</h2></div><div id="pc-brands"></div></div>
+</section>
+<section data-tab="perception" class="card">
+  <div class="head"><h2>${hi("facts", "pink")}Fact check</h2><button class="icon-btn sm" type="button" data-jump="fix">Edit fact sheet</button></div>
+  <p class="note" style="margin-bottom:8px">AI answers are checked against your fact sheet. Fix the sheet, and the sources AI cites.</p>
+  <ul class="gaps" id="pc-wrong"></ul>
 </section>
 
 <section data-tab="bots" class="kpis">
   ${kpi("k-twins", "AI-ready pages sent", "Clean copies served to AI bots", "page")}
   ${kpi("k-tokens", "Text sent to AI", "Tokens, about 4 characters each", "facts", "ink")}
-  ${kpi("k-bots", "Distinct bots", "AI agents and crawlers", "bot")}
-  ${kpi("k-search", "Search engine visits", "Google &amp; co. get your normal site", "globe", "blue")}
+  ${kpi("k-bots", "Distinct bots", "AI agents and crawlers", "bot", "blue")}
+  ${kpi("k-search", "Search engine visits", "Google &amp; co. get your normal site", "globe", "good")}
 </section>
 
 <section data-tab="bots" class="grid2">
-  <div class="card"><div class="head"><h2>${hi("bot", "ink")}Which AI bots came</h2></div>
+  <div class="card"><div class="head"><h2>${hi("bot", "ink")}Which AI bots came</h2>${csv("bots")}</div>
     <div style="overflow-x:auto"><table id="bots"><thead><tr><th>Bot</th><th>Type</th><th class="n">Visits</th><th class="n">Last</th></tr></thead><tbody></tbody></table></div></div>
-  <div class="card"><div class="head"><h2>${hi("page")}Pages AI read most</h2><span class="vendor" id="k-pages-wrap"><span id="k-pages">–</span> pages</span></div>
+  <div class="card"><div class="head"><h2>${hi("page")}Pages AI read most</h2><span class="vendor" id="k-pages-wrap"><span id="k-pages">–</span> pages</span>${csv("pages")}</div>
     <div style="overflow-x:auto"><table id="pages"><thead><tr><th>Page</th><th class="n">Bots</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
-<section data-tab="overview" class="grid2">
-  <div class="card"><div class="head"><h2>${hi("cursor")}Visits from AI answers</h2><span class="vendor"><span id="av-total">–</span> people</span></div>
+<section data-tab="traffic" class="grid2">
+  <div class="card"><div class="head"><h2>${hi("cursor", "blue")}Visits from AI answers</h2><span class="vendor"><span id="av-total">–</span> people</span></div>
     <p class="note">People who clicked a link to you in an AI answer. Daily totals only, no IPs.</p>
     <div class="chips" id="av-sources"></div>
     <p class="note" id="av-ratio" style="margin-top:12px"></p></div>
-  <div class="card"><div class="head"><h2>${hi("loop")}The loop, page by page</h2><span class="vendor">read → cited → visited</span></div>
+  <div class="card"><div class="head"><h2>${hi("loop")}The loop, page by page</h2>${csv("loop")}</div>
     <div style="overflow-x:auto"><table id="loop"><thead><tr><th>Page</th><th class="n">AI reads</th><th class="n">Cited</th><th class="n">AI visits</th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
 <section data-tab="fix" class="grid2">
-  <div class="card" id="ready"><div class="head"><h2>${hi("shield", "pink")}AI readiness</h2><span class="vendor" id="rd-score">checking…</span></div>
+  <div class="card" id="ready"><div class="head"><h2>${hi("shield", "good")}AI readiness</h2><span class="vendor" id="rd-score">checking…</span></div>
     <ul class="gaps" id="rd-checks"></ul></div>
   <div class="card" id="access"><div class="head"><h2>${hi("lock", "ink")}AI bot access</h2><span class="vendor">robots.txt + enforced at the edge</span></div>
     <p class="note" id="ac-note"></p>
@@ -857,38 +1143,23 @@ ${title("settings", "Settings", esc(host))}
   </div>
 </section>
 
-<section data-tab="vis" class="card" id="vis">
-  <div class="head"><h2>${hi("chat", "ink")}Questions you track</h2><span class="vendor">Re-checked weekly with each AI assistant</span></div>
-  <div class="vis-rates" id="vis-rates"></div>
-  <div class="trend" id="vis-trend"></div>
-  <form class="preview-form" id="vis-form" style="margin-bottom:12px">
-    <label class="field"><input id="vis-q" placeholder="A question your customers ask AI, e.g. best Framer agency for startups" maxlength="300" aria-label="Question to track"></label>
-    <button class="btn dark" type="submit">Add question</button>
-    <button class="btn ghost" type="button" id="vis-suggest">Suggest from my site</button>
-  </form>
-  <div class="preview-form" style="margin:0 0 14px"><label class="field"><input id="vis-city" placeholder="Optional city, e.g. Austin, TX" maxlength="80" aria-label="City"></label><label class="field"><input id="vis-persona" placeholder="Optional persona, e.g. a startup founder" maxlength="80" aria-label="Persona"></label></div>
-  <ul class="gaps sugg" id="vis-sugg"></ul>
-  <p class="note" id="vis-msg" role="status"></p>
-  <div style="overflow-x:auto"><table id="vis-table"><thead><tr><th>Question</th></tr></thead><tbody></tbody></table></div>
-  <h3 class="vis-sub" id="competitors">Competitors &amp; share of voice</h3>
-  <form class="preview-form" id="vis-comp-form" style="margin-bottom:10px">
-    <label class="field"><input id="vis-comp" placeholder="Competitor name or website, e.g. acmestudio.com" maxlength="80" aria-label="Competitor"></label>
-    <button class="btn ghost" type="submit">Add</button>
-  </form>
-  <div class="chips" id="vis-comp-list" style="margin-top:0;margin-bottom:10px"></div>
-  <div style="overflow-x:auto"><table id="vis-sov"><thead><tr><th>Brand</th></tr></thead><tbody></tbody></table></div>
-  <h3 class="vis-sub">Citation gaps: sites AI reads for these questions where you're not listed</h3>
-  <ul class="gaps" id="vis-gaps"></ul>
-</section>
-
 <section data-tab="settings" class="card">
   <div class="head"><h2>${hi("link", "good")}Connection &amp; setup</h2></div>
   <ul class="checks" id="checks"><li><span class="ic na">–</span><div><div class="k">Checking…</div></div></li></ul>
 </section>
+<section data-tab="settings" class="card">
+  <div class="head"><h2>${hi("mail", "blue")}Alerts</h2><span class="vendor">Weekly email, plus Slack, Teams or Zapier via webhook</span></div>
+  <p class="note">Turn the weekly email on above. Add a webhook in <a href="#fix" data-jump="fix">Site fixes → AI bot access</a> to get alerts when AI starts or stops naming you.</p>
+</section>
 
 ${footer}
 </div>
-</div></div>
+</div></main>
+<div class="scrim" id="qd-scrim" hidden></div>
+<div class="drawer" id="qd" hidden role="dialog" aria-modal="true" aria-labelledby="qd-title">
+  <div class="dh"><div><div class="vendor">Question</div><h2 id="qd-title"></h2><div class="chips" id="qd-meta" style="margin-top:6px"></div></div><button class="icon-btn sm" type="button" id="qd-close" aria-label="Close">✕</button></div>
+  <div class="db" id="qd-body"></div>
+</div>
 </div>`, SCRIPT);
 }
 

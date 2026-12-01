@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 import { Hono } from "hono";
-import { classify, twinPath, wantsTwin, type Classification } from "./classify";
+import { classify, twinPath, wantsRendered, wantsTwin, type Classification } from "./classify";
 import { config, type Config, type Env } from "./env";
 import { isHtml, passthrough } from "./origin";
-import { serveTwin, type Served } from "./twin";
+import { serveRendered, serveTwin, type Served } from "./twin";
 import { serveLlmsFullTxt, serveLlmsTxt } from "./llms";
 import { logHit, sweep } from "./log";
 import { runDue } from "./visibility/run";
 import { sendWeeklyReport } from "./report";
 import { gradeProduct, gradeSite, publicUrl } from "./readiness";
+import { checkBots, generateLlmsTxt, ToolError } from "./tools";
 import { blockedResponse, isBlocked, RSL_PATH, rslOn, rslXml, serveRobots } from "./robots";
 import { withSchema } from "./schema";
 import { agentOn, handleAsk, handleMcp, mcpCard, webmcpOn, webmcpScript, withWebMcp } from "./agent";
@@ -32,7 +33,16 @@ async function handlePage(request: Request, cfg: Config, env: Env, ctx: Executio
   if (isBlocked(cls, env)) return { response: blockedResponse(), cls, served: "passthrough" };
   const readOnly = request.method === "GET" || request.method === "HEAD";
 
-  if (readOnly && wantsTwin(cls, cfg.serveTo)) {
+  if (readOnly && wantsRendered(cls, cfg.serveTo, cfg.twinMode)) {
+    try {
+      const out = await serveRendered(request, cls, cfg, env, ctx);
+      if (out) return { response: request.method === "HEAD" ? new Response(null, out.response) : out.response, cls, served: out.served };
+    } catch (err) {
+      console.error("twinpage: render failed, passing through", err);
+    }
+  }
+
+  if (readOnly && wantsTwin(cls, cfg.serveTo, cfg.twinMode)) {
     try {
       const out = await serveTwin(request, cls, cfg, env, ctx);
       if (out) {
@@ -88,7 +98,7 @@ app.get("/api/grade", async (c, next) => {
   const target = publicUrl(c.req.query("url") ?? "");
   if (!target) return new Response(JSON.stringify({ error: "enter a public website address, like example.com" }), { status: 400, headers });
   const product = c.req.query("type") === "product";
-  const key = new Request(product ? `https://grader.twinpage.internal/product${target.pathname}?h=${target.hostname}` : `https://grader.twinpage.internal/${target.hostname}`);
+  const key = new Request(product ? `https://grader.twinpage.internal/product${target.pathname}?h=${target.hostname}` : `https://grader.twinpage.internal/${target.hostname}${target.pathname}`);
   const cache = (caches as unknown as { default: Cache }).default;
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { headers });
@@ -104,6 +114,32 @@ app.get("/api/grade", async (c, next) => {
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "grading failed" }), { status: 502, headers });
   }
 });
+// Free public tools (twinpage.dev only): llms.txt generator and AI bot checker.
+// Same rules as the grader: public sites only, rate-limited per visitor (IP not stored), cached an hour.
+for (const [route, kind, run] of [["/api/llms", "llms", generateLlmsTxt], ["/api/bots", "bots", checkBots]] as const) {
+  app.get(route, async (c, next) => {
+    if (c.env.GRADER_PUBLIC !== "true") return next();
+    const headers = { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" };
+    const target = publicUrl(c.req.query("url") ?? "");
+    if (!target) return new Response(JSON.stringify({ error: "enter a public website address, like example.com" }), { status: 400, headers });
+    const key = new Request(`https://tools.twinpage.internal/${kind}-v2/${target.hostname}`);
+    const cache = (caches as unknown as { default: Cache }).default;
+    const hit = await cache.match(key);
+    if (hit) return new Response(hit.body, { headers });
+    if (c.env.GRADER_LIMIT) {
+      const { success } = await c.env.GRADER_LIMIT.limit({ key: `${kind}:${c.req.header("cf-connecting-ip") ?? "anon"}` });
+      if (!success) return new Response(JSON.stringify({ error: "too many checks, try again in a minute" }), { status: 429, headers });
+    }
+    try {
+      const body = JSON.stringify(await run(target.toString()));
+      ctxOf(c).waitUntil(cache.put(key, new Response(body, { headers: { "cache-control": "public, max-age=3600" } })));
+      return new Response(body, { headers });
+    } catch (e) {
+      const msg = e instanceof ToolError ? e.message : "the check failed, try again";
+      return new Response(JSON.stringify({ error: msg }), { status: e instanceof ToolError ? 422 : 502, headers });
+    }
+  });
+}
 app.get("/_twinpage/", (c) => c.redirect("/_twinpage", 301));
 
 // Agent endpoint (MCP + ask + discovery card)

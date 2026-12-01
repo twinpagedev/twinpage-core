@@ -10,6 +10,7 @@ import { RENDER_HEADER } from "./prerender";
 import { aiReferrer } from "./referrals";
 import type { Classification } from "./classify";
 import type { Config, Env } from "./env";
+import { clientIp, verifyBot } from "./verify";
 
 export type ServedKind = "twin" | "html" | "passthrough" | "llms";
 
@@ -77,10 +78,12 @@ export async function logHit(env: Env, cfg: Config, input: HitInput): Promise<vo
     const lenHeader = Number(response.headers.get("content-length"));
     const bytes = input.bytes ?? (Number.isFinite(lenHeader) && lenHeader > 0 ? lenHeader : null);
     const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
+    // does the claimed bot come from its company's published IP list? (IP compared, never stored)
+    const verified = bot?.name ? await verifyBot(bot.name, clientIp(request, env)).catch(() => null) : null;
     await db
       .prepare(env.SITE
-        ? "INSERT INTO hits (ts, kind, bot, vendor, category, path, status, served, bytes, tokens, country, site) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)"
-        : "INSERT INTO hits (ts, kind, bot, vendor, category, path, status, served, bytes, tokens, country) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)")
+        ? "INSERT INTO hits (ts, kind, bot, vendor, category, path, status, served, bytes, tokens, country, verified, site) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)"
+        : "INSERT INTO hits (ts, kind, bot, vendor, category, path, status, served, bytes, tokens, country, verified) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)")
       .bind(
         now,
         cls.kind,
@@ -93,6 +96,7 @@ export async function logHit(env: Env, cfg: Config, input: HitInput): Promise<vo
         bytes,
         input.tokens ?? null,
         country,
+        verified,
         ...(env.SITE ? [env.SITE] : []),
       )
       .run();

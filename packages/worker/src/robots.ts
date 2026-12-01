@@ -31,7 +31,7 @@ export function blockedResponse(): Response {
 /** RSL licensing file (rslstandard.org, v1.0), mirroring the Content Signals choice. RSL="false" turns it off. */
 export const RSL_PATH = "/.well-known/rsl-license.xml";
 export function rslOn(env: Env): boolean {
-  return (env.RSL ?? "true").trim().toLowerCase() !== "false";
+  return (env.RSL ?? "").trim().toLowerCase() === "true";
 }
 export function rslXml(train: "yes" | "no"): string {
   const permits = train === "yes" ? "search ai-index ai-input ai-train" : "search ai-index ai-input";
@@ -48,7 +48,7 @@ export function rslXml(train: "yes" | "no"): string {
 }
 
 export function signalsOn(env: Env): boolean {
-  return (env.ROBOTS_SIGNALS ?? "true").trim().toLowerCase() !== "false";
+  return (env.ROBOTS_SIGNALS ?? "").trim().toLowerCase() === "true";
 }
 
 /** Add our lines to a robots.txt body. Pure, for tests. */

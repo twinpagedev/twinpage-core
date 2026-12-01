@@ -132,6 +132,16 @@ describe("runner", () => {
     expect((await dueChecks(env1(), E.DB, now + 8 * 86_400_000)).length).toBe(8);
   });
 
+  it("a failed check is retried after a day, a good answer waits the full interval", async () => {
+    const now = Date.now();
+    await addPrompt(env1({ VIS_ENGINES: "chatgpt,perplexity" }), E.DB, "q retry");
+    const { f } = fakeFetch({ openai: OPENAI_OK, fail: "perplexity" });
+    expect(await runDue(env1({ VIS_ENGINES: "chatgpt,perplexity", VIS_RUN_BUDGET: "10" }), "gwatsin.com", now, f)).toBe(2);
+    expect(await dueChecks(env1({ VIS_ENGINES: "chatgpt,perplexity" }), E.DB, now + 3_600_000)).toEqual([]); // nothing within the hour
+    const next = await dueChecks(env1({ VIS_ENGINES: "chatgpt,perplexity" }), E.DB, now + 25 * 3_600_000);
+    expect(next.map((x) => x.engine.id)).toEqual(["perplexity"]); // only the failed one, a day later
+  });
+
   it("report: rates per engine over the latest answers + most-cited domains", async () => {
     const p = await addPrompt(env1(), E.DB, "best framer agency");
     const { f } = fakeFetch({ openai: OPENAI_OK, pplx: PPLX_OK, claude: claudeResponse("No idea.", ["https://clutch.co/z"]) });
@@ -299,36 +309,46 @@ describe("DataForSEO engines", () => {
   });
 });
 
-import { google, NO_AI_OVERVIEW } from "../src/visibility/engines";
+import { google, googleTiming, NO_AI_OVERVIEW } from "../src/visibility/engines";
+googleTiming.pollMs = 0;
+const created = (id = "t1") => Response.json({ status_code: 20000, tasks: [{ id, status_code: 20100, status_message: "Task Created." }] });
+const pending = () => Response.json({ status_code: 20000, tasks: [{ status_code: 40602, status_message: "Task In Queue." }] });
+/** DataForSEO task flow: task_post → task_get (queued `waitPolls` times) → `result` */
+const taskApi = (result: () => Response, opts: { waitPolls?: number; onPost?: (req: Request) => void | Promise<void> } = {}) => {
+  const calls: string[] = []; let polls = 0;
+  const f = (async (i: any, init: any) => {
+    const req = new Request(i, init); calls.push(new URL(req.url).pathname);
+    if (req.url.includes("/task_post")) { await opts.onPost?.(req); return created(); }
+    return polls++ < (opts.waitPolls ?? 1) ? pending() : result();
+  }) as unknown as typeof fetch;
+  return { f, calls };
+};
 describe("Google AI Overviews engine", () => {
   const DFS = { DATAFORSEO_LOGIN: "me@example.com", DATAFORSEO_PASSWORD: "pw" } as Partial<Env>;
   it("is enabled only with DataForSEO", () => {
     expect(enabledEnginesFor({ PERPLEXITY_API_KEY: "k" } as Env).map((e) => e.id)).toEqual(["perplexity"]);
     expect(enabledEnginesFor({ ...DFS } as Env).map((e) => e.id)).toContain("google");
   });
-  it("reads the overview text and resolved reference URLs; drops unresolved /goto links", async () => {
+  it("posts a task, waits while it's queued, then reads the overview and resolved references", async () => {
     let body: any;
-    const f = (async (i: any, init: any) => {
-      const req = new Request(i, init); body = await req.json();
-      expect(req.url).toBe("https://api.dataforseo.com/v3/serp/google/organic/live/advanced");
-      return Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [
+    const { f, calls } = taskApi(() => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [
         { type: "ai_overview", items: [
           { text: "Acme Studio builds Framer sites from $1,500.", references: [{ url: "https://acme.com/pricing?utm_source=x" }, { url: "https://google.com/goto?url=abc" }] },
           { text: "Gwatsin is another option.", references: [{ url: "https://gwatsin.com/" }] }],
           references: [{ url: "https://acme.com/pricing" }] },
-        { type: "organic", url: "https://example.org" }] }] }] });
-    }) as unknown as typeof fetch;
+        { type: "organic", url: "https://example.org" }] }] }] }), { waitPolls: 2, onPost: async (req) => { body = await req.json(); } });
     const a = await google.ask("framer website cost", { ...DFS, VIS_LOCATION_CODE: "2356" } as Env, f);
-    expect(body[0]).toMatchObject({ keyword: "framer website cost", location_code: 2356, language_code: "en", load_async_ai_overview: true, resolve_goto_urls: true });
+    expect(calls).toEqual(["/v3/serp/google/organic/task_post", "/v3/serp/google/organic/task_get/advanced/t1", "/v3/serp/google/organic/task_get/advanced/t1", "/v3/serp/google/organic/task_get/advanced/t1"]);
+    expect(body[0]).toMatchObject({ keyword: "framer website cost", location_code: 2356, language_code: "en", load_async_ai_overview: true, resolve_goto_urls: true, priority: 2 });
     expect(a.sources).toEqual(["https://acme.com/pricing", "https://gwatsin.com/"]);
     expect(a.text).toContain("Gwatsin is another option.");
   });
   it("no overview shown → empty answer with a marker, and the report counts it", async () => {
-    const f = (async () => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [{ type: "organic" }] }] }] })) as unknown as typeof fetch;
+    const { f } = taskApi(() => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [{ type: "organic" }] }] }] }));
     expect(await google.ask("q", { ...DFS } as Env, f)).toEqual({ text: "", sources: [], model: NO_AI_OVERVIEW });
     const env2 = { ...E, ...DFS, VIS_ENGINES: "google" } as Env;
     const p = await addPrompt(env2, E.DB, "a question with no overview");
-    await checkOne(env2, E.DB, "gwatsin.com", p, google, Date.now(), f);
+    await checkOne(env2, E.DB, "gwatsin.com", p, google, Date.now(), taskApi(() => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [{ type: "organic" }] }] }] })).f);
     const r = await visibilityReport(env2, E.DB, "gwatsin.com");
     expect(r.rates[0]).toMatchObject({ id: "google", checked: 1, shown: 0, mentionRate: 0 });
   });
@@ -336,23 +356,28 @@ describe("Google AI Overviews engine", () => {
 
 describe("Google AI Overviews retries", () => {
   const DFS = { DATAFORSEO_LOGIN: "me@example.com", DATAFORSEO_PASSWORD: "pw" } as Partial<Env>;
-  const err = Response.json({ status_code: 20000, tasks: [{ status_code: 40101, status_message: "Internal SE Server Error.", result: null }] });
-  const ok = Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [{ type: "ai_overview", items: [{ text: "hi", references: [] }] }] }] }] });
-  it("retries 40101 and succeeds", async () => {
-    let n = 0;
-    const f = (async () => (++n < 3 ? err.clone() : ok.clone())) as unknown as typeof fetch;
+  const err = () => Response.json({ status_code: 20000, tasks: [{ status_code: 40101, status_message: "Internal SE Server Error.", result: null }] });
+  const ok = () => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [{ type: "ai_overview", items: [{ text: "hi", references: [] }] }] }] }] });
+  it("a Google-side error resubmits the task and succeeds", async () => {
+    let posts = 0, gets = 0;
+    const f = (async (i: any) => { const u = String(i); if (u.includes("task_post")) { posts++; return created("t" + posts); } return ++gets < 3 ? err() : ok(); }) as unknown as typeof fetch;
     expect((await google.ask("q", { ...DFS } as Env, f)).text).toBe("hi");
-    expect(n).toBe(3);
+    expect(posts).toBe(3);
   });
-  it("gives up after 3 attempts; other errors are not retried", async () => {
-    let n = 0;
-    const f = (async () => { n++; return err.clone(); }) as unknown as typeof fetch;
+  it("gives up after 3 tasks; other errors are not retried; a task that never finishes times out", async () => {
+    let posts = 0;
+    const f = (async (i: any) => { if (String(i).includes("task_post")) { posts++; return created(); } return err(); }) as unknown as typeof fetch;
     await expect(google.ask("q", { ...DFS } as Env, f)).rejects.toThrow("Internal SE Server Error");
-    expect(n).toBe(3);
-    n = 0;
-    const g = (async () => { n++; return Response.json({ status_code: 20000, tasks: [{ status_code: 40200, status_message: "Payment Required.", result: null }] }); }) as unknown as typeof fetch;
+    expect(posts).toBe(3);
+    posts = 0;
+    const g = (async (i: any) => { if (String(i).includes("task_post")) { posts++; return created(); } return Response.json({ status_code: 20000, tasks: [{ status_code: 40200, status_message: "Payment Required.", result: null }] }); }) as unknown as typeof fetch;
     await expect(google.ask("q", { ...DFS } as Env, g)).rejects.toThrow("Payment Required");
-    expect(n).toBe(1);
+    expect(posts).toBe(1);
+    const saved = googleTiming.waitMs; googleTiming.waitMs = 30;
+    try {
+      const h = (async (i: any) => (String(i).includes("task_post") ? created() : pending())) as unknown as typeof fetch;
+      await expect(google.ask("q", { ...DFS } as Env, h)).rejects.toThrow("no answer within");
+    } finally { googleTiming.waitMs = saved; }
   });
 });
 
@@ -558,5 +583,15 @@ describe("Grok and DeepSeek engines", () => {
     const g = (async (i: any, init: any) => { seen = new Request(i, init); return Response.json({ choices: [{ message: { content: "yo" } }] }); }) as unknown as typeof fetch;
     expect((await deepseek.ask("q", { DEEPSEEK_API_KEY: "k" } as Env, g)).text).toBe("yo");
     expect(((await seen!.json()) as any).tools).toEqual([{ type: "deepseek_web_search" }]);
+  });
+});
+
+import { wilson } from "../src/visibility/run";
+describe("ranges", () => {
+  it("wilson 95% interval: honest width for small samples", () => {
+    expect(wilson(0, 0)).toBeNull();
+    expect(wilson(1, 2)).toEqual({ pct: 50, lo: 9, hi: 91 });
+    expect(wilson(20, 40)).toMatchObject({ pct: 50, lo: 35, hi: 65 });
+    expect(wilson(0, 10)).toMatchObject({ pct: 0, lo: 0 });
   });
 });

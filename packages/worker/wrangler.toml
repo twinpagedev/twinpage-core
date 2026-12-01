@@ -15,6 +15,14 @@ ORIGIN_MODE = "route"          # route | proxy
 ORIGIN_URL = ""                # required when ORIGIN_MODE=proxy, e.g. https://mysite.framer.website
 SERVE_TO = "on-demand,search,training"
 CONTENT_SIGNAL_TRAIN = "no"    # yes | no  -> content-signal: ai-train=<value>
+TWIN_MODE = "request"          # request (default): the markdown twin only for clients that ask (Accept: text/markdown or a .md URL)
+                               # crawlers: also give it to the AI crawlers in SERVE_TO by user-agent
+# Additions, all off by default. Set to "true" to turn one on:
+# SCHEMA = "true"              # add JSON-LD to pages that have none (search engines see it too)
+# ROBOTS_SIGNALS = "true"      # add a Content-Signal line to robots.txt
+# RSL = "true"                 # publish /.well-known/rsl-license.xml
+# AGENT_ENDPOINT = "true"      # /_agent/mcp + /_agent/ask for AI assistants
+# WEBMCP = "true"              # in-browser agent script (needs AGENT_ENDPOINT)
 LOG_HUMANS = "false"
 LLMS_FULL_MAX = "50"
 CACHE_TTL = "3600"

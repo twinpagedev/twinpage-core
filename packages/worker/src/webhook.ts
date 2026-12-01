@@ -22,7 +22,7 @@ export async function sendWebhook(env: Env, event: HookEvent, site: string, text
   const url = env.ALERT_WEBHOOK ? validWebhook(env.ALERT_WEBHOOK) : null;
   if (!url) return false;
   try {
-    const r = await fetcher(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "Twinpage-Webhook/1.0" }, body: JSON.stringify({ text, event, site, data }) });
+    const r = await fetcher(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "Twinpage-Webhook/1.0" }, body: JSON.stringify({ text, event, site, data }), redirect: "manual" });
     return r.ok;
   } catch (e) {
     console.error("twinpage: webhook failed", e);

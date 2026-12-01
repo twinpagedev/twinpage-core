@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { classify, acceptsMarkdown, stripMd, twinPath, parseServeTo, wantsTwin } from "../src/classify";
+import { classify, acceptsMarkdown, stripMd, twinPath, parseServeTo, wantsRendered, wantsTwin } from "../src/classify";
 import { AI_BOTS } from "../src/bots";
 
 const req = (path: string, headers: Record<string, string> = {}) =>
@@ -100,9 +100,20 @@ describe("SERVE_TO", () => {
   it("defaults to all categories", () => expect([...parseServeTo("")].sort()).toEqual(["on-demand", "search", "training"]));
   it("filters ai-bot by category but always serves md-request", () => {
     const serve = parseServeTo("on-demand,search");
-    expect(wantsTwin(classify(req("/", { "user-agent": UA.gptbot })), serve)).toBe(false);
-    expect(wantsTwin(classify(req("/", { "user-agent": UA.chatgptUser })), serve)).toBe(true);
+    expect(wantsTwin(classify(req("/", { "user-agent": UA.gptbot })), serve, "crawlers")).toBe(false);
+    expect(wantsTwin(classify(req("/", { "user-agent": UA.chatgptUser })), serve, "crawlers")).toBe(true);
+    expect(wantsTwin(classify(req("/x.md", { "user-agent": UA.gptbot })), serve, "crawlers")).toBe(true);
+    expect(wantsTwin(classify(req("/", { "user-agent": UA.chrome })), serve, "crawlers")).toBe(false);
+  });
+  it("default mode: the twin only when asked for; AI crawlers may get a rendered page instead", () => {
+    const serve = parseServeTo("");
+    expect(wantsTwin(classify(req("/", { "user-agent": UA.chatgptUser })), serve)).toBe(false);
+    expect(wantsRendered(classify(req("/", { "user-agent": UA.chatgptUser })), serve)).toBe(true);
     expect(wantsTwin(classify(req("/x.md", { "user-agent": UA.gptbot })), serve)).toBe(true);
-    expect(wantsTwin(classify(req("/", { "user-agent": UA.chrome })), serve)).toBe(false);
+    expect(wantsTwin(classify(req("/", { "user-agent": UA.chrome, accept: "text/markdown" })), serve)).toBe(true);
+    expect(wantsRendered(classify(req("/", { "user-agent": UA.chrome })), serve)).toBe(false);
+    // search crawlers: never the twin and never a different rendering
+    expect(wantsTwin(classify(req("/x.md", { "user-agent": UA.googlebot, accept: "text/markdown" })), serve)).toBe(false);
+    expect(wantsRendered(classify(req("/", { "user-agent": UA.googlebot })), serve)).toBe(false);
   });
 });

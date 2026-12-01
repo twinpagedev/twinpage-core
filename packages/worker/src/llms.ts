@@ -202,7 +202,8 @@ async function fillMeta(publicUrl: URL, paths: string[], map: MetaMap, cfg: Conf
 
 // ---------- llms.txt ----------
 
-export function renderLlmsTxt(origin: string, site: { title: string; description?: string }, pages: PageInfo[]): string {
+export function renderLlmsTxt(origin: string, site: { title: string; description?: string }, pages: PageInfo[], opts: { markdownLinks?: boolean } = {}): string {
+  const md = opts.markdownLinks !== false;
   const lines = [`# ${site.title}`, ""];
   if (site.description) lines.push(`> ${site.description.replace(/\s+/g, " ").trim()}`, "");
 
@@ -228,7 +229,7 @@ export function renderLlmsTxt(origin: string, site: { title: string; description
     lines.push(`## ${g}`, "");
     for (const p of list) {
       const [pathname, search] = p.path.split(/(?=\?)/);
-      const url = `${origin}${twinPath(pathname)}${search ?? ""}`;
+      const url = `${origin}${md ? twinPath(pathname) : pathname}${search ?? ""}`;
       const title = mdEscape(p.title || slugTitle(p.path));
       const desc = p.description ? `: ${p.description.replace(/\s+/g, " ").trim()}` : "";
       lines.push(`- [${title}](${url})${desc}`);

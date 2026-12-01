@@ -115,7 +115,7 @@ async function httpError(name: string, r: Response): Promise<Error> {
 const DFS_PLATFORM: Record<Exclude<EngineId, "google" | "ai_mode" | "grok" | "deepseek">, string> = { chatgpt: "chat_gpt", claude: "claude", gemini: "gemini", perplexity: "perplexity" };
 /** Defaults balance realism and cost (~$0.03-0.05 per check, Nov 2026). Override with DATAFORSEO_MODELS="chatgpt=gpt-5.4,gemini=...". */
 export const DFS_DEFAULT_MODELS: Record<Exclude<EngineId, "google" | "ai_mode" | "grok" | "deepseek">, string> = { chatgpt: "gpt-5.4-mini", claude: "claude-sonnet-5-5", gemini: "gemini-3.8-flash", perplexity: "sonar" };
-const LABELS: Record<EngineId, string> = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", google: "Google AI Overviews", ai_mode: "Google AI Mode", grok: "Grok", deepseek: "DeepSeek" };
+export const LABELS: Record<EngineId, string> = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", google: "Google AI Overviews", ai_mode: "Google AI Mode", grok: "Grok", deepseek: "DeepSeek" };
 
 const hasDfs = (env: Env) => !!(env.DATAFORSEO_LOGIN && env.DATAFORSEO_PASSWORD);
 
@@ -190,44 +190,31 @@ export const google: Engine = {
   id: "google",
   label: LABELS.google,
   async ask(prompt, env, fetcher = fetch) {
-    // DataForSEO's live Google fetch fails intermittently with 40101 "Internal SE
-    // Server Error" (Google side; not billed). Retry a couple of times.
-    let last: Error | undefined;
-    for (let attempt = 0; attempt < GOOGLE_ATTEMPTS; attempt++) {
-      try { return await googleOnce(prompt, env, fetcher, "organic"); } catch (e) {
-        last = e as Error;
-        if (!(e instanceof RetryableError)) throw e;
-      }
-    }
-    throw last!;
+    // AI Overviews load asynchronously at Google: DataForSEO's live call often takes
+    // 100–120 s, past the ~100 s a Worker subrequest gets through Cloudflare (524s).
+    // So: post a task, poll for it with short requests, resubmit on Google-side errors.
+    return googleTask(prompt, env, fetcher);
   },
 };
 
 export const GOOGLE_ATTEMPTS = 3;
+/** Poll timing for Google AI Overviews tasks (tests shorten it). Typical wait: 60–110 s. */
+export const googleTiming = { pollMs: 8_000, waitMs: 240_000 };
 class RetryableError extends Error {}
+const DFS_SERP = "https://api.dataforseo.com/v3/serp/google";
+const dfsAuth = (env: Env) => ({ authorization: `Basic ${btoa(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`)}`, "content-type": "application/json" });
+type SerpTask = { id?: string; status_code?: number; status_message?: string; result?: Array<{ items?: SerpItem[] | null }> | null };
 
-async function googleOnce(prompt: string, env: Env, fetcher: typeof fetch, kind: "organic" | "ai_mode") {
-    const r = await fetcher(`https://api.dataforseo.com/v3/serp/google/${kind}/live/advanced`, {
-      method: "POST",
-      headers: { authorization: `Basic ${btoa(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`)}`, "content-type": "application/json" },
-      body: JSON.stringify([{
-        keyword: prompt.slice(0, 700),
-        location_code: Number(env.VIS_LOCATION_CODE) || 2840,
-        language_code: env.VIS_LANGUAGE || "en",
-        ...(kind === "organic" ? { device: "desktop", depth: 10, load_async_ai_overview: true, resolve_goto_urls: true } : {}),
-      }]),
-    });
-    const name = kind === "organic" ? "google" : "google ai mode";
-    if (!r.ok) {
-      const e = await httpError(`dataforseo ${name}`, r);
-      throw r.status >= 500 ? new RetryableError(e.message) : e;
-    }
-    const d = (await r.json()) as { status_code?: number; status_message?: string; tasks?: Array<{ status_code?: number; status_message?: string; result?: Array<{ items?: SerpItem[] | null }> | null }> };
-    const task = d.tasks?.[0];
-    if (d.status_code !== 20000 || !task || task.status_code !== 20000) {
-      const msg = `dataforseo ${name}: ${String(task?.status_message ?? d.status_message ?? "no result").slice(0, 140)}`;
-      throw task?.status_code === 40101 || (task?.status_code ?? 0) >= 50000 ? new RetryableError(msg) : new Error(msg);
-    }
+function serpBody(prompt: string, env: Env, kind: "organic" | "ai_mode") {
+  return {
+    keyword: prompt.slice(0, 700),
+    location_code: Number(env.VIS_LOCATION_CODE) || 2840,
+    language_code: env.VIS_LANGUAGE || "en",
+    ...(kind === "organic" ? { device: "desktop", depth: 10, load_async_ai_overview: true, resolve_goto_urls: true } : {}),
+  };
+}
+
+function parseSerp(task: SerpTask, kind: "organic" | "ai_mode"): EngineAnswer {
     const aio = (task.result?.[0]?.items ?? []).find((i) => i.type === "ai_overview");
     if (!aio) return { text: "", sources: [], model: NO_AI_OVERVIEW };
     const text = aio.items?.length ? aio.items.map((e) => e.text ?? "").join("\n\n") : (aio.text ?? aio.markdown ?? "");
@@ -235,6 +222,56 @@ async function googleOnce(prompt: string, env: Env, fetcher: typeof fetch, kind:
     // unresolved /goto links say nothing about the destination: drop them
     const sources = [...new Set(refs.map((x) => x.url ?? "").filter((u) => u && !/^https?:\/\/(www\.)?google\.com\/goto/.test(u)).map(cleanUrl))];
     return { text, sources, model: kind === "organic" ? "google-ai-overview" : "google-ai-mode" };
+}
+
+const retryable = (code: number | undefined) => code === 40101 || (code ?? 0) >= 50000;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function googleTask(prompt: string, env: Env, fetcher: typeof fetch): Promise<EngineAnswer> {
+  let last: Error | undefined;
+  for (let attempt = 0; attempt < GOOGLE_ATTEMPTS; attempt++) {
+    const r = await fetcher(`${DFS_SERP}/organic/task_post`, { method: "POST", headers: dfsAuth(env), body: JSON.stringify([{ ...serpBody(prompt, env, "organic"), priority: 2 }]) });
+    if (!r.ok) { const e = await httpError("dataforseo google", r); if (r.status >= 500) { last = e; continue; } throw e; }
+    const d = (await r.json()) as { status_code?: number; status_message?: string; tasks?: SerpTask[] };
+    const t = d.tasks?.[0];
+    if (d.status_code !== 20000 || !t?.id || t.status_code !== 20100) {
+      const msg = `dataforseo google: ${String(t?.status_message ?? d.status_message ?? "task not created").slice(0, 140)}`;
+      if (retryable(t?.status_code)) { last = new RetryableError(msg); continue; }
+      throw new Error(msg);
+    }
+    const deadline = Date.now() + googleTiming.waitMs;
+    let resubmit = false;
+    while (Date.now() < deadline) {
+      await wait(googleTiming.pollMs);
+      const g = await fetcher(`${DFS_SERP}/organic/task_get/advanced/${encodeURIComponent(t.id)}`, { headers: dfsAuth(env) });
+      if (!g.ok) { if (g.status >= 500) continue; throw await httpError("dataforseo google", g); }
+      const gt = ((await g.json()) as { tasks?: SerpTask[] }).tasks?.[0];
+      const code = gt?.status_code;
+      if (code === 20000 && gt) return parseSerp(gt, "organic");
+      if (code === 40601 || code === 40602) continue; // queued / in progress
+      const msg = `dataforseo google: ${String(gt?.status_message ?? "no result").slice(0, 140)}`;
+      if (retryable(code)) { last = new RetryableError(msg); resubmit = true; break; }
+      throw new Error(msg);
+    }
+    if (!resubmit) throw new Error(`dataforseo google: no answer within ${Math.round(googleTiming.waitMs / 60_000)} minutes`);
+  }
+  throw last!;
+}
+
+async function googleOnce(prompt: string, env: Env, fetcher: typeof fetch, kind: "organic" | "ai_mode") {
+    const r = await fetcher(`${DFS_SERP}/${kind}/live/advanced`, { method: "POST", headers: dfsAuth(env), body: JSON.stringify([serpBody(prompt, env, kind)]) });
+    const name = kind === "organic" ? "google" : "google ai mode";
+    if (!r.ok) {
+      const e = await httpError(`dataforseo ${name}`, r);
+      throw r.status >= 500 ? new RetryableError(e.message) : e;
+    }
+    const d = (await r.json()) as { status_code?: number; status_message?: string; tasks?: SerpTask[] };
+    const task = d.tasks?.[0];
+    if (d.status_code !== 20000 || !task || task.status_code !== 20000) {
+      const msg = `dataforseo ${name}: ${String(task?.status_message ?? d.status_message ?? "no result").slice(0, 140)}`;
+      throw retryable(task?.status_code) ? new RetryableError(msg) : new Error(msg);
+    }
+    return parseSerp(task, kind);
 }
 
 /** Google AI Mode (the chat-style Google search tab), via the DataForSEO SERP API. */
