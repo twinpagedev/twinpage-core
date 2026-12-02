@@ -239,7 +239,7 @@ const planAllows = (env: Env, plans: Set<string>) => !env.PLAN || plans.has(env.
 
 // Prospect report (agencies): audit someone else's site; HTML or PDF.
 dashboard.post("/api/prospect", async (c) => {
-  if (!planAllows(c.env, PROSPECT_PLANS)) throw new ApiError(403, "prospect audits are part of the Agency plan");
+  if (!planAllows(c.env, PROSPECT_PLANS)) throw new ApiError(403, "site reports are part of the Agency plan");
   const body = await jsonBody(c.req.raw);
   const db = needDb(c.env);
   if (!enabledEngines(c.env).length) throw new ApiError(409, "needs an AI engine (DataForSEO or an API key)");

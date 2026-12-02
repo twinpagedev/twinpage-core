@@ -255,13 +255,14 @@ box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 120px rgb(120 20 0 / .
 .p6s{padding:34px 44px 38px;display:flex;flex-direction:column}
 .p6s h2{position:relative;z-index:2;font-size:92px;line-height:.94;margin-top:30px;text-shadow:0 2px 0 rgb(150 35 0 / .25),0 22px 34px rgb(110 18 0 / .28)}
 .p6s h2 em{display:block;margin-top:.1em;font-style:italic;color:#16130F;text-shadow:0 1px 0 rgb(255 255 255 / .18),0 22px 34px rgb(110 18 0 / .22)}
-.p6s .p6-cap{position:relative;z-index:2;margin:22px 0 0;line-height:1.7;opacity:.95}
+.p6s .p6-cap{position:relative;z-index:5;margin:18px 0 0;line-height:1.7;opacity:.95}
 .p6s .p6-hero{position:absolute;right:-70px;bottom:34px;z-index:4;transform:rotate(-5deg);filter:drop-shadow(0 6px 6px rgb(90 15 0 / .35)) drop-shadow(0 44px 44px rgb(80 12 0 / .5))}
 .p6s .p6-floor{position:absolute;right:-30px;bottom:6px;width:600px;height:84px;z-index:3;background:radial-gradient(closest-side,rgb(70 10 0 / .6),rgb(70 10 0 / 0));filter:blur(8px)}
 .p6s .p6-near{position:absolute;left:-190px;bottom:-230px;z-index:6;transform:rotate(22deg);filter:blur(11px) drop-shadow(0 30px 40px rgb(80 12 0 / .4));opacity:.96}
 .p6s .p6-far{position:absolute;right:70px;top:150px;z-index:1;transform:rotate(14deg);filter:blur(4px);opacity:.55}
 .p6>*{position:relative}
 .p6s .p6-far,.p6s .p6-floor,.p6s .p6-hero,.p6s .p6-near{position:absolute}
+@media (min-width:901px) and (max-height:880px){.p6s .p6-hero svg{width:440px;height:auto}.p6s .p6-hero{bottom:10px}}@media (min-width:901px) and (max-height:720px){.p6s .p6-hero svg{width:360px}}
 @media (prefers-reduced-motion:no-preference){.p6s .p6-hero{animation:p6bob 7s ease-in-out infinite}@keyframes p6bob{50%{translate:0 -8px}}}
 @media (max-width:1100px){.p6s h2{font-size:72px}}
 @media (max-width:900px){.p6{order:-1;flex-basis:100%;margin:0;border-radius:0 0 22px 22px;min-height:250px}.p6s{padding:22px 22px 24px}.p6s h2{font-size:38px;margin-top:18px;max-width:62%}.p6s .p6-cap,.p6s .p6-far,.p6s .p6-near,.p6s .p6-floor{display:none}.p6s .p6-hero{right:-34px;bottom:-14px}.p6s .p6-hero svg{width:230px;height:auto}.authform{padding:20px}.authsplit .authform>a.brand{display:none}}
@@ -977,7 +978,7 @@ ${title("perception", "Perception", "How AI describes you, and what it gets wron
 ${title("bots", "Bots &amp; pages", "Which AI bots came, what they read, and what they got.")}
 ${title("traffic", "AI traffic", "People who came from AI answers, and the pages that earned them.")}
 ${title("fix", "Site fixes", "Make your site easy for AI to read, quote and get right.")}
-${title("grow", "Off-site", "Places to show up, pitches to send, and people who found you through AI.")}
+${title("grow", "Off-site", "Sites AI reads about you, reports on other sites, and enquiries from AI assistants.")}
 ${title("settings", "Settings &amp; alerts", esc(host))}
 
 <section data-tab="overview" class="card" id="next">
@@ -1108,9 +1109,9 @@ ${title("settings", "Settings &amp; alerts", esc(host))}
 </section>
 
 <section data-tab="grow" class="card" id="prospect">
-  <div class="head"><h2>${hi("trophy", "dark")}Prospect report</h2><span class="vendor">Audit any site for a pitch · PDF · up to 10 a day</span></div>
-  <form class="preview-form" id="pr-form"><label class="field">${icon("globe", 16)}<input id="pr-url" placeholder="prospect.com" aria-label="Prospect website" required></label><button class="btn" type="submit" id="pr-go">${icon("download", 16)}Create PDF</button></form>
-  <p class="note" id="pr-msg" role="status" style="margin-top:12px">Checks AI readiness and asks ChatGPT and Google's AI three questions suggested from the prospect's own site. Takes about a minute.</p>
+  <div class="head"><h2>${hi("trophy", "dark")}Site report</h2><span class="vendor">AI readiness and visibility for any site you manage · PDF · up to 10 a day</span></div>
+  <form class="preview-form" id="pr-form"><label class="field">${icon("globe", 16)}<input id="pr-url" placeholder="client-site.com" aria-label="Website to report on" required></label><button class="btn" type="submit" id="pr-go">${icon("download", 16)}Create PDF</button></form>
+  <p class="note" id="pr-msg" role="status" style="margin-top:12px">Checks AI readiness and asks ChatGPT and Google's AI three questions suggested from that site's own pages. Takes about a minute.</p>
 </section>
 
 <section data-tab="grow" class="card" id="leads">
@@ -1128,7 +1129,7 @@ ${title("settings", "Settings &amp; alerts", esc(host))}
 </section>
 
 <section data-tab="bots" class="card" id="view">
-  <div class="head"><h2>${hi("eye", "dark")}View as AI</h2><span class="vendor">People and Google get your page. AI bots get the clean copy.</span></div>
+  <div class="head"><h2>${hi("eye", "dark")}View as AI</h2><span class="vendor">The clean copy AI gets when it asks for one. People and Google always get your page.</span></div>
   <form class="preview-form" id="pv-form">
     <label class="field"><span class="pre">${esc(host)}</span><input id="pv-path" value="/" spellcheck="false" autocomplete="off" aria-label="Path"></label>
     <button class="btn" type="submit">${icon("eye", 16)}View as AI</button>

@@ -3,7 +3,7 @@
  * Structured data for AI: on the homepage, if the page has no JSON-LD of its
  * own, add one <script type="application/ld+json"> built from the brand fact
  * sheet (or the page's own title/description). Everyone gets the same HTML
- * (people, Google, AI), so this is not cloaking. SCHEMA="false" turns it off.
+ * (people, Google, AI), so every visitor gets the same page. SCHEMA="false" turns it off.
  * Any problem: the page is served unchanged.
  */
 import type { Env } from "./env";

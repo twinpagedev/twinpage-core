@@ -26,7 +26,7 @@ export async function usageTake(env: Env, db: D1Database, kind: string, cap: num
 
 export async function prospectReport(env: Env, input: { url: string; questions?: string[] }, fetcher: typeof fetch = fetch) {
   const u = publicUrl(input.url);
-  if (!u) throw new Error("enter the prospect's public website address");
+  if (!u) throw new Error("enter the site's public web address");
   const domain = u.hostname.replace(/^www\./, "");
   const grade = await gradeSite(u.toString(), fetcher);
   let questions = (input.questions ?? []).map((q) => q.trim()).filter((q) => q.length >= 3).slice(0, 3);
